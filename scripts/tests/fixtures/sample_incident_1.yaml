@@ -1,0 +1,9 @@
+# Synthetic fixture data for tests only — NOT a real BlueWatch incident.
+incident_id: TEST-01
+title: Fixture brute-force incident
+detection_rule_ids: [100010, 100011]
+severity: High
+affected_host: socsrv
+affected_user: labuser
+classification: True Positive
+summary: Synthetic fixture used only to test report_generator.py.

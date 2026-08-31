@@ -1,0 +1,53 @@
+<!--
+  BlueWatch custom rules — process activity / discovery (DET-06)
+
+  Three "building block" rules, each matching ONE discovery-flavored
+  command, all tagged into a shared group (bluewatch_recon_cmd). A fourth,
+  correlation rule fires when 3+ of those building blocks match — from
+  ANY combination of the three commands, not three of the same one —
+  within 30 seconds. if_matched_group is the group-based counterpart to
+  if_matched_sid used in bluewatch_auth.xml.
+
+  Field names: see the verification note in bluewatch_powershell.xml —
+  the same win.eventdata.commandLine caveat applies here.
+
+  Custom rule IDs: 100013-100015 (building blocks), 100016 (DET-06 itself).
+-->
+<group name="bluewatch,windows,process_activity,">
+
+  <rule id="100013" level="3">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(^|\\|\s)whoami(\.exe)?(\s|$)</field>
+    <description>BlueWatch: whoami executed (building block for DET-06 - not independently actionable)</description>
+    <group>bluewatch_recon_cmd,</group>
+  </rule>
+
+  <rule id="100014" level="3">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\bnet(\.exe)?\s+(user|localgroup)\b</field>
+    <description>BlueWatch: net user/localgroup executed (building block for DET-06 - not independently actionable)</description>
+    <group>bluewatch_recon_cmd,</group>
+  </rule>
+
+  <rule id="100015" level="3">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\b(systeminfo|ipconfig)(\.exe)?\b</field>
+    <description>BlueWatch: systeminfo/ipconfig executed (building block for DET-06 - not independently actionable)</description>
+    <group>bluewatch_recon_cmd,</group>
+  </rule>
+
+  <!-- DET-06: 3 or more distinct recon-flavored commands within 30
+       seconds. Deliberately NOT alerting on any single command above —
+       each one alone is completely ordinary admin activity; see
+       DETECTIONS.md for why this has to be a correlation rule. -->
+  <rule id="100016" level="9" frequency="3" timeframe="30">
+    <if_matched_group>bluewatch_recon_cmd</if_matched_group>
+    <description>BlueWatch DET-06: rapid sequence of discovery commands - possible post-compromise reconnaissance</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1087.001</id>
+    </mitre>
+    <group>bluewatch_det06,</group>
+  </rule>
+
+</group>

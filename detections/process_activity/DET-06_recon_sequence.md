@@ -1,0 +1,42 @@
+# DET-06 — Suspicious Recon Command Sequence
+
+| Field | Value |
+|---|---|
+| **Detection ID** | DET-06 |
+| **Name** | Suspicious Recon Command Sequence |
+| **Data source** | Sysmon Event ID 1 (process creation) on win-endpoint |
+| **Wazuh rule ID** | `100016`, correlating building-block rules `100013`–`100015` ([wazuh-config/rules/bluewatch_process_activity.xml](../../wazuh-config/rules/bluewatch_process_activity.xml)) |
+| **Trigger condition** | 3 or more of `whoami`, `net user`/`net localgroup`, `systeminfo`/`ipconfig` executed within 30 seconds — any combination, not three of the same command |
+| **Severity** | Medium (level 9) |
+| **ATT&CK mapping** | [T1082](https://attack.mitre.org/techniques/T1082/) — System Information Discovery, [T1087.001](https://attack.mitre.org/techniques/T1087/001/) — Account Discovery: Local Account |
+
+## Why it matters
+Each command alone is completely ordinary admin activity — that's exactly why this can't be a
+single-event rule. It's the *sequence and velocity* that's suspicious: a real admin runs these
+commands too, but rarely three different discovery commands back-to-back inside 30 seconds. This is
+the one detection in the lab that only exists because it's a correlation rule; written as three
+independent single-event alerts it would be almost pure noise.
+
+## Expected alert
+The three building-block rules (`100013`–`100015`, level 3 each — intentionally too low to page
+anyone on their own) fire silently in the background; rule `100016` (level 9) is the one that
+actually surfaces once three of them land inside the window.
+
+## Investigation steps
+1. Pull the full list of commands and their exact order from the matching window.
+2. Identify the parent process — is this an interactive shell that also ran DET-03's PowerShell
+   activity? (INC-02 chains exactly this.)
+3. Check the logged-on user and whether the sequence matches something they'd normally do.
+4. Check for any activity immediately following that would use the gathered information — new
+   accounts, group changes, persistence.
+
+## False-positive considerations
+A sysadmin genuinely troubleshooting a machine might run several of these commands in quick
+succession. Context is everything here: an interactive, known-user session doing this as part of a
+visible troubleshooting session reads very differently from the same sequence appearing inside an
+already-suspicious PowerShell session.
+
+## Response recommendation
+No automatic response by itself — this detection's value is in what it tells the analyst to look at
+next (DET-03, DET-04, DET-05), not in triggering containment on its own. Document the sequence as
+supporting evidence for whichever incident it's attached to.

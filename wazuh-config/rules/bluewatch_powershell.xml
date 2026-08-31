@@ -1,0 +1,40 @@
+<!--
+  BlueWatch custom rules — PowerShell (DET-03)
+
+  Field names verified against github.com/wazuh/wazuh-ruleset,
+  rules/0595-win-sysmon_rules.xml: win.eventdata.image and
+  win.system.eventID are confirmed directly from Wazuh's own shipped
+  ruleset. win.eventdata.commandLine is inferred by the same
+  PascalCase-to-camelCase pattern Wazuh uses for every other Sysmon field
+  (Image -> image, ParentImage -> parentImage) and corroborated by a
+  second independent source, but was not found verbatim in the official
+  ruleset excerpt this was built against.
+
+  >>> VERIFY BEFORE RELYING ON THIS IN THE DASHBOARD <<<
+  Once your agent is enrolled and generating real Sysmon Event ID 1 data,
+  check the actual decoded field name via Wazuh's "Ruleset Test" tool (or
+  grep /var/ossec/logs/archives/archives.json on the manager) before
+  trusting this rule to fire. If the field name differs on your version,
+  fix it here — this is completely normal detection-engineering practice,
+  not a sign something is broken. See TESTING.md.
+
+  Custom rule ID: 100012.
+-->
+<group name="bluewatch,windows,powershell,">
+
+  <!-- DET-03: PowerShell launched with an encoded command or a
+       hidden/no-profile window — the standard living-off-the-land
+       execution pattern. -->
+  <rule id="100012" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\powershell(_ise)?\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(-enc(odedcommand)?\b|-nop\b[^\n]*-w(indowstyle)?\s+hidden|-w(indowstyle)?\s+hidden[^\n]*-nop\b)</field>
+    <description>BlueWatch DET-03: PowerShell launched with an encoded command or hidden window - possible living-off-the-land execution</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+    <group>bluewatch_det03,</group>
+  </rule>
+
+</group>

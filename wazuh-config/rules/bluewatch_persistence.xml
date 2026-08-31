@@ -1,0 +1,28 @@
+<!--
+  BlueWatch custom rules — persistence (DET-07)
+
+  win.system.eventID confirmed against Wazuh's own ruleset (see the other
+  files in this directory for the source). win.eventdata.targetObject is
+  inferred by the same PascalCase-to-camelCase pattern as
+  win.eventdata.commandLine in bluewatch_powershell.xml (Sysmon's own
+  schema calls this field "TargetObject") and carries the same
+  verify-before-relying-on-it caveat — see that file's comment header.
+
+  Custom rule ID: 100019.
+-->
+<group name="bluewatch,windows,persistence,">
+
+  <!-- DET-07: a new value written under a Run/RunOnce autostart registry
+       key (Sysmon Event ID 13 - RegistryEvent: value set) -->
+  <rule id="100019" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^13$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\(Run|RunOnce)\\</field>
+    <description>BlueWatch DET-07: new value written under a Run/RunOnce autostart registry key - possible persistence</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <group>bluewatch_det07,</group>
+  </rule>
+
+</group>

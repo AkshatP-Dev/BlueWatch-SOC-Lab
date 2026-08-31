@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+.venv-test/
+venv/
+*.egg-info/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Secrets — never commit real credentials, keys, or tokens
+*.env
+.env.*
+secrets.*
+*_credentials*
+*.pem
+*.key
+
+# Large binary VM / network-capture artifacts — keep these out of git
+*.ova
+*.ovf
+*.vdi
+*.vmdk
+*.pcap
+*.pcapng
+*.evtx
+
+# Local scratch
+*.tmp
+*.bak

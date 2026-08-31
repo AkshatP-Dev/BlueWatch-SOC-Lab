@@ -1,2 +1,185 @@
-# BluwWatch-SOC-Lab
-A two-VM Wazuh SIEM/XDR home lab for practising the full SOC pipeline — endpoint telemetry, custom detection rules, alert triage, ATT&amp;CK mapping and incident reporting. Seven detections, five incident scenarios and one deliberate false positive, with a nine-step investigation workflow.
+# BlueWatch — SOC Analyst Home Lab
+
+> **Status:** Repository complete. The lab has **not been deployed yet**. Every result, alert, and
+> screenshot referenced below is a checklist item, not a captured artifact — see
+> [RESULTS.md](RESULTS.md) for the live tracker of what's actually been verified.
+
+## Objective
+
+BlueWatch is a home-lab SOC environment built to practice — and demonstrate — the complete
+defensive pipeline an entry-level SOC/Security Analyst works in day to day:
+
+```
+ENDPOINT → LOG COLLECTION → SIEM → DETECTION RULE → ALERT → TRIAGE →
+INVESTIGATION → MITRE ATT&CK MAPPING → CLASSIFICATION → RESPONSE → INCIDENT REPORT
+```
+
+It's deliberately scoped for a **fresher / junior SOC analyst** portfolio, not an enterprise
+deployment — see [Limitations](#limitations) for what that means in practice.
+
+## What this is (and isn't)
+
+- A two-VM Wazuh SIEM/XDR deployment monitoring a Windows endpoint and a Linux server, both
+  **owned and controlled by the lab operator**.
+- Seven custom detection rules, five true-positive incident scenarios, and one deliberate false
+  positive — all triaged through one consistent investigation workflow.
+- **Not** an enterprise SOC platform, an AI SOC agent, a custom-built SIEM, or offensive-security
+  tooling. No external systems are ever targeted, and no persistence, credential-theft, or
+  destructive tooling is included — full scope statement in [SECURITY.md](SECURITY.md).
+
+## Architecture
+
+Two VMs on a host-only VirtualBox network: `socsrv` (Ubuntu Server 24.04, Wazuh all-in-one —
+manager + indexer + dashboard + agent) and `win-endpoint` (Windows 11 Enterprise evaluation, Wazuh
+agent + Sysmon). Full topology, component breakdown, and the "why two VMs, not three" rationale:
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Getting started
+
+1. Build both VMs and set up the host-only network between them.
+2. Install Wazuh (all-in-one quickstart) on `socsrv`; install the Wazuh agent + Sysmon on
+   `win-endpoint`.
+3. Deploy the custom rules from `wazuh-config/rules/` and the `<localfile>` snippets from
+   `wazuh-config/ossec.conf.snippets/`.
+4. Sanity-check each rule with `wazuh-logtest` before running a full scenario.
+
+Full step-by-step commands: [docs/SETUP.md](docs/SETUP.md).
+
+## Hardware
+
+The sizing table in [ARCHITECTURE.md](ARCHITECTURE.md#hardware-requirements) assumes both VMs
+running at once (~14–16GB). On an 8GB host:
+
+- Run one VM at a time. The Wazuh agent buffers events locally and forwards them once it
+  reconnects to the manager, so you can bring up `win-endpoint` alone to execute a scenario's
+  Windows-side steps, shut it down, then bring `socsrv` up (with `win-endpoint` back online just
+  long enough to flush its queue) to review the resulting alerts.
+- Reduce `socsrv`'s disk allocation to 25–30GB — the 50GB Wazuh figure assumes 90 days of
+  retention this short-lived lab won't approach.
+- Close other memory-heavy applications on the host while a VM is running; 8GB is workable but
+  tight with a hypervisor and a modern browser both open.
+
+## Log sources
+
+| Source | Host | Feeds |
+|---|---|---|
+| Linux `auth.log` (sshd/PAM) | socsrv | DET-01, DET-02 |
+| Windows Security Event Log | win-endpoint | DET-04, DET-05 |
+| Sysmon (Event ID 1, 13) | win-endpoint | DET-03, DET-06, DET-07 |
+
+Full rationale per source: [ARCHITECTURE.md](ARCHITECTURE.md#log-sources--what-each-one-gives-an-analyst).
+
+## Detection rules
+
+Seven custom detections (IDs `100010`–`100019` — **ten** rule blocks in total, since DET-06 is
+three silent building-block rules plus one correlation rule and every other detection is a single
+rule): failed/successful SSH auth, suspicious PowerShell, a new local account, a group-membership
+change, a correlated recon-command sequence, and registry Run-key persistence. Full index with
+severities, per-rule IDs, and ATT&CK IDs: [DETECTIONS.md](DETECTIONS.md).
+
+## Incident scenarios
+
+| ID | Scenario | Detections involved |
+|---|---|---|
+| [INC-01](scenarios/incident_01_bruteforce/) | SSH brute force → successful login | DET-01, DET-02 |
+| [INC-02](scenarios/incident_02_powershell/) | Encoded PowerShell → recon commands | DET-03, DET-06 |
+| [INC-03](scenarios/incident_03_account_creation/) | Unauthorized local account creation | DET-04 |
+| [INC-04](scenarios/incident_04_privilege_change/) | That account added to Administrators | DET-05 |
+| [INC-05](scenarios/incident_05_persistence/) | Registry Run-key persistence | DET-07 |
+| [FP-01](scenarios/fp_01_password_retry/) | Legitimate mistyped-password retry | DET-01 (false positive) |
+
+Each scenario folder has exact, reversible commands and a "what to capture" checklist.
+
+## Investigation workflow
+
+One pipeline for every alert, true or false positive:
+`ALERT → VALIDATE → CONTEXTUALIZE → CLASSIFY → INVESTIGATE → DETERMINE TRUE/FALSE POSITIVE →
+CONTAIN/RESPOND → DOCUMENT → CLOSE`, plus a reusable triage template and the INC-01/FP-01
+side-by-side comparison. Full detail: [INVESTIGATION_PLAYBOOK.md](INVESTIGATION_PLAYBOOK.md).
+
+## MITRE ATT&CK
+
+Every technique ID was checked directly against attack.mitre.org before being written down — see
+[MITRE_MAPPING.md](MITRE_MAPPING.md) for the full table, including why FP-01 deliberately has no
+mapping.
+
+## Response
+
+Every response action is reversible and scoped to the lab's own two VMs: disable or remove an
+account, revert a group membership, remove a persistence entry, terminate a process, isolate a
+VM's virtual NIC. Evidence is always collected before anything is reverted. Full table:
+[INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).
+
+## Evidence & results
+
+`evidence/` holds a per-incident checklist of exactly which screenshots and log exports to
+capture — none of it exists yet. [RESULTS.md](RESULTS.md) is the live tracker of what's actually
+been verified. Nothing in this repository claims a result that hasn't been produced on real
+hardware.
+
+## Testing
+
+`scripts/` ships a pytest suite for the three Python helper tools — 28 tests, all currently
+passing (`28 passed in 0.08s`) — plus the methodology for verifying the actual Wazuh detections
+once the lab is deployed. Passing unit tests confirm the *scripts* work against synthetic
+fixtures; they say nothing about whether a real alert fires. Full methodology:
+[TESTING.md](TESTING.md).
+
+## Repository structure
+
+```
+bluewatch-soc-lab/
+├── README.md, ARCHITECTURE.md, DETECTIONS.md, INVESTIGATION_PLAYBOOK.md,
+│   MITRE_MAPPING.md, INCIDENT_RESPONSE.md, TESTING.md, RESULTS.md, SECURITY.md
+├── docs/                       # setup walkthrough + blank templates
+├── wazuh-config/
+│   ├── rules/                  # 5 XML files, 7 custom detections
+│   └── ossec.conf.snippets/    # <localfile> and <rule_dir> config snippets
+├── detections/                 # 1 doc per detection, grouped by category
+├── scenarios/                  # 5 incidents + 1 false positive, runnable steps
+├── evidence/                   # per-incident capture checklists (empty until run)
+├── reports/                    # incident-report YAML data + generated Markdown
+├── dashboards/                 # exported Wazuh dashboard views (optional)
+└── scripts/                    # log_parser.py, timeline.py, report_generator.py + pytest suite
+```
+
+## Lessons learned
+
+_To be completed after the lab is deployed and the incidents are actually run — see
+[RESULTS.md](RESULTS.md)._
+
+## Limitations
+
+- Two VMs, not three — the Wazuh server monitors itself rather than running on a dedicated third
+  box (documented trade-off, with an upgrade path, in
+  [ARCHITECTURE.md](ARCHITECTURE.md#why-two-vms-not-three)).
+- Home-lab scale: Wazuh's all-in-one installer, not a distributed multi-node deployment — the
+  right depth for this role level, not a ceiling on what Wazuh can do.
+- All telemetry, IOCs, and accounts are synthetic and lab-local; no external threat-intel
+  integration.
+- The Windows endpoint runs a 90-day Microsoft evaluation license — not a persistent production
+  system (see [SECURITY.md](SECURITY.md)).
+- Two field names used in three custom rules (`commandLine`, `targetObject`) were inferred by
+  naming convention rather than independently confirmed against Wazuh's published source —
+  flagged explicitly in
+  [DETECTIONS.md](DETECTIONS.md#a-note-on-field-name-verification) and in the rule files
+  themselves, to verify locally before trusting.
+- Detection and response are manual — there is no SOAR-style automation, by design.
+
+## A note on how this was built
+
+The detection rules, scripts, and documentation in this repository were drafted with AI
+assistance — research, XML/Python authoring, documentation — and then reviewed rather than
+hand-typed line by line. Every MITRE ATT&CK ID and every Wazuh syntax or sizing claim was checked
+against primary sources during that process (citations throughout). What makes this a legitimate
+portfolio piece is that the pipeline was **designed** by the lab owner, who can account for why
+every rule, field, and workflow step is there — not generated end to end and taken on faith.
+Deployment, running the scenarios, and triaging the resulting alerts are the next step, not
+something claimed here in advance: see the status banner at the top of this file and
+[RESULTS.md](RESULTS.md), which stays a placeholder until a human actually produces that
+evidence.
+
+## Security & scope
+
+This is a defensive-security lab. All simulated activity runs against machines the operator owns,
+on an isolated host-only network. Full scope statement: [SECURITY.md](SECURITY.md).

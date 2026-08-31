@@ -1,0 +1,9 @@
+# Synthetic fixture data for tests only — NOT a real BlueWatch incident.
+incident_id: TEST-FP-01
+title: Fixture false-positive incident
+detection_rule_ids: [100010]
+severity: Low
+affected_host: win-endpoint
+affected_user: analyst
+classification: False Positive
+summary: Synthetic fixture used only to test compute_stats() across multiple reports.

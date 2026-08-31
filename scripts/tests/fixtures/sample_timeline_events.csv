@@ -1,0 +1,6 @@
+timestamp,event,source
+2026-08-29T10:01:02,Failed password for labuser (attempt 1),auth.log
+2026-08-29T10:01:07,Failed password for labuser (attempt 2),auth.log
+2026-08-29T10:01:41,Failed password for labuser (attempt 9),auth.log
+2026-08-29T10:01:46,Accepted password for labuser,auth.log
+2026-08-29T10:01:52,Wazuh alert DET-02 fires,Wazuh

@@ -1,0 +1,51 @@
+<!--
+  BlueWatch custom rules — authentication (DET-01, DET-02)
+
+  Verified against Wazuh's own default ruleset before writing this file
+  (github.com/wazuh/wazuh-ruleset, rules/0095-sshd_rules.xml):
+    - rule 5700 = base sshd rule (any sshd log line)
+    - rule 5715 = "sshd: authentication success" (if_sid 5700, match ^Accepted|authenticated.$)
+    - rule 5716 = "sshd: authentication failed"  (if_sid 5700, match ^Failed|^error: PAM: Authentication)
+  These two IDs are what DET-01/DET-02 correlate off — they are Wazuh's own
+  shipped rules, not something this file has to reinvent.
+
+  Custom rule IDs used here: 100010, 100011 (within Wazuh's documented
+  100000-120000 range reserved for local/custom rules).
+
+  Install: copy this file to /var/ossec/etc/rules/ on socsrv (the Wazuh
+  manager) and add it to ossec.conf's <ruleset><rule_dir> the same way as
+  the other files in this directory — see docs/SETUP.md §4.
+-->
+<group name="bluewatch,authentication,">
+
+  <!-- DET-01: 5+ SSH authentication failures for one account from one
+       source within 120 seconds. if_matched_sid + frequency + timeframe
+       is Wazuh's standard "N occurrences of rule X in a window" idiom. -->
+  <rule id="100010" level="8" frequency="5" timeframe="120">
+    <if_matched_sid>5716</if_matched_sid>
+    <same_srcip />
+    <same_user />
+    <description>BlueWatch DET-01: 5 or more SSH authentication failures for the same account from the same source within 120 seconds</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>bluewatch_det01,authentication_failures,</group>
+  </rule>
+
+  <!-- DET-02: a successful SSH login (5715) for the same user/source that
+       just triggered DET-01, within the next 180 seconds. This is the
+       "did the brute force work" signal — see INVESTIGATION_PLAYBOOK.md. -->
+  <rule id="100011" level="12" frequency="1" timeframe="180">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>100010</if_matched_sid>
+    <same_srcip />
+    <same_user />
+    <description>BlueWatch DET-02: successful SSH login immediately following a DET-01 brute-force alert for the same account and source - possible successful compromise</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078.003</id>
+    </mitre>
+    <group>bluewatch_det02,authentication_success,</group>
+  </rule>
+
+</group>

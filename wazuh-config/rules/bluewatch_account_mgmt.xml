@@ -1,0 +1,50 @@
+<!--
+  BlueWatch custom rules — account management (DET-04, DET-05)
+
+  win.system.eventID verified directly against Wazuh's own shipped
+  Windows ruleset (github.com/wazuh/wazuh-ruleset,
+  rules/0580-win-security_rules.xml), which uses this exact field to
+  match 4720/4732 in its own default rules 60109/60144. This file writes
+  narrower, single-purpose custom rules instead of reusing those two
+  defaults, because Wazuh's own 60109 bundles 4720 together with legacy
+  IDs 624/626/4722, and 60144 bundles 4732 with legacy 636 — broader than
+  what DET-04/DET-05 are specifically defined as in DETECTIONS.md.
+
+  DET-05 deliberately does NOT filter to the Administrators group only.
+  Windows Event 4732's schema exposes which group via a TargetUserName
+  field, but that sub-field's exact decoded path wasn't independently
+  confirmed against Wazuh's ruleset source, so this rule alerts on ANY
+  local group addition and leaves "which group, and does it matter" to
+  the analyst's triage step — see DET-05's investigation steps. That is
+  itself a defensible, common real-world choice, not a shortcut: an
+  attacker added to "Remote Desktop Users" or "Backup Operators" is worth
+  seeing too, not just Administrators.
+
+  Custom rule IDs: 100017 (DET-04), 100018 (DET-05).
+-->
+<group name="bluewatch,windows,account_management,">
+
+  <!-- DET-04: new local user account created (Security Event ID 4720) -->
+  <rule id="100017" level="7">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4720$</field>
+    <description>BlueWatch DET-04: new local user account created</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>bluewatch_det04,account_changed,</group>
+  </rule>
+
+  <!-- DET-05: member added to a security-enabled local group (Security
+       Event ID 4732) -->
+  <rule id="100018" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4732$</field>
+    <description>BlueWatch DET-05: account added to a local security group - identify which group during triage; Administrators/Remote Desktop Users/Backup Operators warrant immediate escalation</description>
+    <mitre>
+      <id>T1098.007</id>
+    </mitre>
+    <group>bluewatch_det05,group_changed,</group>
+  </rule>
+
+</group>
