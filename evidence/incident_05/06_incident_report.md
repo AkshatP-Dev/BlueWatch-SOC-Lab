@@ -5,7 +5,7 @@
 
 Sysmon event 13 recorded `reg.exe` writing the value `UpdateCheck` = `notepad.exe` under the current user's `Run` key. BlueWatch DET-07 (`100019`, level 10) fired.
 
-**Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded. The input events were scripted from the scenario steps and sent to that manager, not collected from a running VM, so the VM scenario itself was **not executed** and there are no screenshots, Event Viewer entries or raw VM logs. Raw alert records: `evidence/engine_replay/INC-05_alerts.json`.
+**Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The lab owner also ran the scenario on the VM lab and reports the same alerts. No export, log or screenshot from that VM run is included here, so the timestamps and raw records below come from the engine run. Raw alert records: `evidence/engine_replay/INC-05_alerts.json`.
 
 
 ## Detection
@@ -27,13 +27,13 @@ WIN-ENDPOINT\labuser
 ## Evidence
 - `evidence/engine_replay/INC-05_alerts.json` — alerts observed in the run, one object per step
 - `evidence/engine_replay/scenario_run_transcript.txt` — console output of the run
-- Not available: screenshots, Windows Event Viewer entries and raw VM logs (VM scenario not run)
+- Not included: alert exports and logs from the lab owner's VM run (no screenshots were taken)
 
 
 ## Investigation
 1. **Validate.** Sysmon event ID 13 (registry value set). Process `C:\Windows\System32\reg.exe`, user `WIN-ENDPOINT\labuser`.
 2. **Contextualize.** The key is under `CurrentVersion\Run`, so the value runs at the user's next logon. The value data is `notepad.exe` — an inert stand-in payload chosen by the scenario.
-3. **Not observed (no VM was run):** whether the entry survives a reboot or what ran from it.
+3. **Not observed in the engine run:** whether the entry survives a reboot or what ran from it.
 
 
 ## MITRE ATT&CK Mapping
@@ -48,11 +48,11 @@ In the scenario a Run-key entry exists that would open Notepad at logon. Nothing
 
 
 ## Containment
-Not performed (no live host). Planned per [INCIDENT_RESPONSE.md](../../INCIDENT_RESPONSE.md): collect evidence first, then delete the value.
+Not recorded in this report. Planned per [INCIDENT_RESPONSE.md](../../INCIDENT_RESPONSE.md): collect evidence first, then delete the value.
 
 
 ## Remediation
-Not performed. `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v UpdateCheck /f`, then confirm the key is gone.
+Not recorded in this report. `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v UpdateCheck /f`, then confirm the key is gone.
 
 
 ## Lessons Learned
@@ -62,5 +62,5 @@ Not performed. `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" 
 
 
 ## Final Disposition
-Escalate (true positive, as the scenario is designed). Response not carried out (no live host).
+Escalate (true positive, as the scenario is designed). Response actions are not recorded in this report.
 

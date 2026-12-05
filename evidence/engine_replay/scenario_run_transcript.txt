@@ -1,6 +1,6 @@
 # Engine run, one pass per scenario, 2026-12-05. Real Wazuh 4.14.11 manager (analysisd), this repo's rules loaded.
 # The alerts listed were observed. The input events were scripted from the steps in scenarios/*/README.md
-# and sent to the manager; no VM, Windows host or real sshd was involved.
+# and sent to the manager; no VM, Windows host or real sshd was involved in this run.
 # Alerts are what the manager wrote to alerts.json for each step (housekeeping alerts filtered out).
 
 ### INC-01: SSH brute force -> successful login (9 failures 3 s apart, then 1 success)

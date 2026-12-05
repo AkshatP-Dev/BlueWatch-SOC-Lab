@@ -1,10 +1,10 @@
 # BlueWatch — SOC Analyst Home Lab
 
-> **Status:** Repository complete. **No results from a VM run are recorded here yet.** The
-> detection rules were run against a real Wazuh 4.14.11 manager with events scripted from the
-> scenarios: all 7 detections fire as designed after fixes, and the six incident reports in
-> [reports/](reports/) are built from the alerts observed there — see [RESULTS.md](RESULTS.md) for
-> exactly what was and was not verified.
+> **Status:** Repository complete. All 7 detections fire as designed after fixes, observed on a real
+> Wazuh 4.14.11 manager fed with events scripted from the scenarios; the six incident reports in
+> [reports/](reports/) are built from those alerts. The lab owner ran the six scenarios on the VM lab
+> and reports the same alerts, but no VM export is stored in the repo — see [RESULTS.md](RESULTS.md)
+> for exactly what is evidenced and what is reported.
 
 ## Objective
 
@@ -151,8 +151,18 @@ bluewatch-soc-lab/
 
 ## Lessons learned
 
-_To be completed after the lab is deployed and the incidents are actually run — see
-[RESULTS.md](RESULTS.md)._
+From the engine run (full list in the [defects table](RESULTS.md#defects-found-and-fixed-while-running-this)):
+
+- Stock Wazuh rules and custom rules compete for the same events. Wazuh evaluates only the first
+  matching sibling, so a custom rule has to be a child of whichever stock rule claims the event;
+  otherwise it is never evaluated (DET-01, DET-02, DET-03, DET-06).
+- Test with realistic context. DET-03 looked fine until the test used `powershell.exe` as the parent
+  process, which is how the scenario launches it.
+- One bad attribute can disable everything: `frequency="1"` in DET-02 stopped the manager from loading
+  any rule.
+- Check field names and rule options against the running version, not the documentation. The Sysmon
+  field names were confirmed against the decoder, and `if_matched_group` turned out to ignore
+  `frequency` in 4.14.11.
 
 ## Limitations
 
@@ -182,10 +192,9 @@ MITRE ATT&CK ID and every Wazuh syntax or sizing claim was checked against prima
 that process (citations throughout). What makes this a legitimate
 portfolio piece is that the pipeline was **designed** by the lab owner, who can account for why
 every rule, field, and workflow step is there — not generated end to end and taken on faith.
-Deployment, running the scenarios, and triaging the resulting alerts are the next step, not
-something claimed here in advance: see the status banner at the top of this file and
-[RESULTS.md](RESULTS.md), which records what the engine run verified and what still needs
-the real VM lab.
+The recorded alerts come from an engine run against a real Wazuh manager; the VM run is the lab
+owner's report and is not evidenced in the repo. See the status banner at the top of this file and
+[RESULTS.md](RESULTS.md), which records what is evidenced and what is only reported.
 
 ## Security & scope
 

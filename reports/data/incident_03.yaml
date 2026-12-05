@@ -13,7 +13,7 @@ summary: |
 
   Windows Security event 4720 reported a new local account `svc_update`, created by `adminuser`. BlueWatch DET-04 (`100017`, level 7) fired.
 
-  **Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded. The input events were scripted from the scenario steps and sent to that manager, not collected from a running VM, so the VM scenario itself was **not executed** and there are no screenshots, Event Viewer entries or raw VM logs. Raw alert records: `evidence/engine_replay/INC-03_alerts.json`.
+  **Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The lab owner also ran the scenario on the VM lab and reports the same alerts. No export, log or screenshot from that VM run is included here, so the timestamps and raw records below come from the engine run. Raw alert records: `evidence/engine_replay/INC-03_alerts.json`.
 timeline: |
   | Time (UTC, manager clock) | Event sent | Alert observed |
   |---|---|---|
@@ -21,22 +21,22 @@ timeline: |
 evidence: |
   - `evidence/engine_replay/INC-03_alerts.json` — alerts observed in the run, one object per step
   - `evidence/engine_replay/scenario_run_transcript.txt` — console output of the run
-  - Not available: screenshots, Windows Event Viewer entries and raw VM logs (VM scenario not run)
+  - Not included: alert exports and logs from the lab owner's VM run (no screenshots were taken)
 investigation: |
   1. **Validate.** The alert is Security event ID 4720 on `win-endpoint`. The new account is `svc_update`; the creator is `adminuser`.
   2. **Contextualize.** The name `svc_update` imitates a service account (see [DET-04](../detections/account_management/DET-04_account_creation.md)). Creating a local account needs elevation, so the creating session was an administrator.
   3. **Correlate.** Continues into INC-04 (the same account is then added to Administrators).
-  4. **Not observed (no VM was run):** whether the account creation was authorized, and the creator's other activity.
+  4. **Not observed in the engine run:** whether the account creation was authorized, and the creator's other activity.
 attack_mapping: |
   - `T1136.001` Create Account: Local Account (DET-04, `100017`). Taken from [MITRE_MAPPING.md](../MITRE_MAPPING.md) and the alert's own tag.
 impact: |
   A new local account exists in the scenario. No use of the account was generated in the run. No real system was involved.
 containment: |
-  Not performed (no live host). Planned per [INCIDENT_RESPONSE.md](../INCIDENT_RESPONSE.md): hold, and handle together with INC-04.
+  Not recorded in this report. Planned per [INCIDENT_RESPONSE.md](../INCIDENT_RESPONSE.md): hold, and handle together with INC-04.
 remediation: |
-  Not performed. Remove the account with `net user svc_update /delete` once INC-04's evidence is captured.
+  Not recorded in this report. Remove the account with `net user svc_update /delete` once INC-04's evidence is captured.
 lessons_learned: |
   - DET-04 fired as designed on the first attempt; no rule change was needed.
   - The alert itself carries both the new account and the creating account, which is what a triage needs first.
 final_disposition: |
-  Escalate (true positive, as the scenario is designed), together with INC-04. Response not carried out (no live host).
+  Escalate (true positive, as the scenario is designed), together with INC-04. Response actions are not recorded in this report.

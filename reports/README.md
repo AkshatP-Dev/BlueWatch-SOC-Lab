@@ -3,7 +3,7 @@
 Generated incident reports, one per scenario, plus real aggregate counts.
 
 > **What these are built from:** alerts observed on a real Wazuh 4.14.11 manager on 2026-12-05, fed
-> with events scripted from each scenario's steps — not from executed VM scenarios. Each report says so in
+> with events scripted from each scenario's steps — not from VM exports. Each report says so in
 > its summary and names its raw alerts under [../evidence/engine_replay/](../evidence/engine_replay/).
 > After the real lab run, replace the files in `data/` with data from what was actually observed
 > and regenerate (commands below).

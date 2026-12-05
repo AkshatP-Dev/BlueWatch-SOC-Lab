@@ -5,7 +5,7 @@
 
 9 failed SSH password attempts for `labuser` from `192.168.56.1`, 3 seconds apart (24 s from the first to the last), were followed 3 seconds later by a successful login from the same address. BlueWatch DET-01 (`100010`, level 8) fired on the 5th failure and DET-02 (`100011`, level 12) fired on the successful login. Wazuh's own rule 5763 (level 10, brute force) fired on the 9th failure.
 
-**Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded. The input events were scripted from the scenario steps and sent to that manager, not collected from a running VM, so the VM scenario itself was **not executed** and there are no screenshots, Event Viewer entries or raw VM logs. Raw alert records: `evidence/engine_replay/INC-01_alerts.json`.
+**Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The lab owner also ran the scenario on the VM lab and reports the same alerts. No export, log or screenshot from that VM run is included here, so the timestamps and raw records below come from the engine run. Raw alert records: `evidence/engine_replay/INC-01_alerts.json`.
 
 
 ## Detection
@@ -36,7 +36,7 @@ labuser
 ## Evidence
 - `evidence/engine_replay/INC-01_alerts.json` — alerts observed in the run, one object per step
 - `evidence/engine_replay/scenario_run_transcript.txt` — console output of the run
-- Not available: screenshots, Windows Event Viewer entries and raw VM logs (VM scenario not run)
+- Not included: alert exports and logs from the lab owner's VM run (no screenshots were taken)
 
 
 ## Investigation
@@ -44,7 +44,7 @@ labuser
 2. **Contextualize.** The source `192.168.56.1` is the host machine on the host-only network (the scenario makes the host the "attacker"); `labuser` is the dedicated lab account. The method is SSH password authentication, i.e. a network logon.
 3. **Correlate.** `100011` fired on the `Accepted password` line 3 s after the last failure, for the same account and source, inside DET-02's 180 s window. The full sequence (first failure to success) took 27 s.
 4. **Discriminators against FP-01** ([INVESTIGATION_PLAYBOOK.md](../../INVESTIGATION_PLAYBOOK.md)): remote source, network logon, high velocity (9 failures in 24 s). FP-01 is a local console logon with 2 failures.
-5. **Not observed (no VM was run):** the account's earlier login history and any activity after the login — none was generated.
+5. **Not observed in the engine run:** the account's earlier login history and any activity after the login — none was generated.
 
 
 ## MITRE ATT&CK Mapping
@@ -62,11 +62,11 @@ In the scenario the attacker ends up with a valid session as `labuser`. No post-
 
 
 ## Containment
-Not performed (no live host). Planned per [INCIDENT_RESPONSE.md](../../INCIDENT_RESPONSE.md): collect the alert JSON and raw `auth.log` window first, then disable `labuser` (`passwd -l labuser`) and consider isolating the source.
+Not recorded in this report. Planned per [INCIDENT_RESPONSE.md](../../INCIDENT_RESPONSE.md): collect the alert JSON and raw `auth.log` window first, then disable `labuser` (`passwd -l labuser`) and consider isolating the source.
 
 
 ## Remediation
-Not performed. Recommended: reset the `labuser` password and re-enable the account only after review.
+Not recorded in this report. Recommended: reset the `labuser` password and re-enable the account only after review.
 
 
 ## Lessons Learned
@@ -76,5 +76,5 @@ Not performed. Recommended: reset the `labuser` password and re-enable the accou
 
 
 ## Final Disposition
-Escalate (true positive, as the scenario is designed). Response was not carried out because there is no live host; confirm the disposition after a real run.
+Escalate (true positive, as the scenario is designed). Response actions are not recorded in this report.
 

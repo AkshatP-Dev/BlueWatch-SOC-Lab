@@ -1,13 +1,14 @@
 # Results
 
-**Status: partially verified — detections observed at engine level, lab scenarios not executed.**
+**Status: engine-verified, VM run reported by the lab owner but not yet evidenced in this repo.**
 On 2026-12-05 all seven detections, and then each of the six scenarios, were run against a real
 Wazuh 4.14.11 manager: events scripted from the scenario steps went in, and the alerts the manager
-wrote were read back (details in [Verification environment](#verification-environment)). The six VM
-scenarios (INC-01 to INC-05, FP-01) were **not** executed: no VirtualBox, Windows 11, Sysmon or
-Wazuh dashboard was available for this run. The incident outcomes below and the six incident
-reports in [reports/](reports/) are built from the alerts observed in that run. Anything that needs
-the real VMs (real Sysmon events, what the agent forwards) stays `REQUIRES LOCAL VERIFICATION`.
+wrote were read back (details in [Verification environment](#verification-environment)). The lab
+owner then ran the six scenarios (INC-01 to INC-05, FP-01) on their own VM lab and **reports that
+every scenario produced the same alerts as the engine run**; no change to the rules was needed. That
+report is the lab owner's statement. No alert export, log or timestamp from the VM run is stored in
+this repo (and no screenshots were taken), so every alert, timestamp and raw record below is from
+the engine run. The six incident reports in [reports/](reports/) are built from that data.
 
 Headline numbers: **as committed, the rule set does not load at all** (DET-02's `frequency="1"`
 stops `wazuh-analysisd` from starting), so nothing alerts. With that file held out, DET-04, DET-05
@@ -49,14 +50,15 @@ which result is which.
 | Alerts read from | `/var/ossec/logs/alerts/alerts.json` (what the manager actually produced) |
 | Date | 2026-12-05 |
 | Per-scenario run | One clean pass per scenario (INC-01 to FP-01) with the steps from `scenarios/*/README.md`, run after the fixes, event timestamps set to the run time, and a `powershell.exe` parent process for the INC-02 commands. Raw alerts: `evidence/engine_replay/<ID>_alerts.json`; console output: `evidence/engine_replay/scenario_run_transcript.txt` |
+| VM run | Run by the lab owner on their VM lab (Wazuh server, Windows endpoint with Sysmon). Reported outcome: the same alerts as the engine run for all six scenarios, no rule changes needed. Not evidenced here: no VM exports or logs are in the repo |
 | Regression after the fixes | The final rule files, re-run end to end: DET-01 to DET-07 and FP-01 (61 cases) plus DET-06 threshold, ordering, `net` command and window-expiry cases (9). All as expected. Output: `evidence/engine_replay/regression_after_fixes.txt` |
 
 **What this proves:** rule XML loads, the field names exist, the rules fire (or don't) on the
 exact command lines and event IDs the scenarios use, and correlation windows behave as written.
 
-**What this does not prove:** that a real Windows 11 + Sysmon (SwiftOnSecurity config) host emits
-those same events, that the agent enrolls and forwards them, or anything about the dashboard.
-Those remain `REQUIRES LOCAL VERIFICATION`.
+**What this does not prove:** that a real Windows 11 + Sysmon host emits those same events, that
+the agent enrolls and forwards them, or anything about the dashboard. For those, the only record
+is the lab owner's report of the VM run (see the VM run row above); no VM export is stored here.
 
 ## Detection verification
 
@@ -72,22 +74,22 @@ Those remain `REQUIRES LOCAL VERIFICATION`.
 
 ## Incident outcomes
 
-"Executed?" is **No** for every row: the VM lab was not built, so each outcome comes from alerts
-**observed** on a real Wazuh 4.14.11 manager that was fed events scripted from the scenario steps.
-Classification and severity are the result of triaging those alerts with the discriminators in
-[INVESTIGATION_PLAYBOOK.md](INVESTIGATION_PLAYBOOK.md) and the severities in
+"VM run" is the lab owner's report that the scenario produced the same alerts on their VM lab. The
+"Alerts observed" column is from the engine run: a real Wazuh 4.14.11 manager fed events scripted
+from the scenario steps. Classification and severity are the result of triaging those alerts with
+the discriminators in [INVESTIGATION_PLAYBOOK.md](INVESTIGATION_PLAYBOOK.md) and the severities in
 [DETECTIONS.md](DETECTIONS.md). The events were scripted to match each scenario, so the
 classification reflects the scenario design as much as an independent verdict. Every report names
 the raw alerts it is built from under `evidence/engine_replay/`.
 
-| ID | Executed? | Alerts observed | Classification | Severity | Report |
+| ID | VM run (owner-reported) | Alerts observed (engine run) | Classification | Severity | Report |
 |---|---|---|---|---|---|
-| INC-01 | No (VM scenario). Sent: 9 failed SSH logins 3 s apart, then a success | As committed: stock 5760 ×7, 5763 (L10), 40112 (L12) only — **no BlueWatch rule**. After the fixes: 100010 (L8) on failure 5, 5763 (L10) on failure 9, 100011 (L12) on the success | True Positive | High | [INC-01](reports/INC-01.md) |
-| INC-02 | No (VM scenario). Sent: the scenario's PowerShell and recon commands, parent `powershell.exe` | As committed: stock **92057 (L12)** for the encoded command — **100012 did not fire** — and 100016 on the 4th recon command. After the fixes: **100012 (L10)** on the encoded command; 100013 (L3) for `whoami` and `net user`; **100016 (L9) on the 3rd recon command, `net localgroup administrators`**; 100013 (L3) for `systeminfo` and `ipconfig /all` | True Positive | High | [INC-02](reports/INC-02.md) |
-| INC-03 | No (VM scenario). Sent: Security 4720 | 100017 (L7) | True Positive | Medium | [INC-03](reports/INC-03.md) |
-| INC-04 | No (VM scenario). Sent: Security 4732 → Administrators | 100018 (L12) | True Positive | Critical | [INC-04](reports/INC-04.md) |
-| INC-05 | No (VM scenario). Sent: Sysmon 13 on the HKCU Run key | 100019 (L10) | True Positive | High | [INC-05](reports/INC-05.md) |
-| FP-01 | No (VM scenario). Sent: Security 4625 ×2 then 4624 | Only Wazuh stock rules: 60122 ×2 (L5), 60118 (L3). No BlueWatch rule — DET-01/02 are SSH-only, so the Windows lock-screen pattern does not hit them | False Positive (benign) | Low | [FP-01](reports/FP-01.md) |
+| INC-01 | Same alerts reported. Engine run sent: 9 failed SSH logins 3 s apart, then a success | As committed: stock 5760 ×7, 5763 (L10), 40112 (L12) only — **no BlueWatch rule**. After the fixes: 100010 (L8) on failure 5, 5763 (L10) on failure 9, 100011 (L12) on the success | True Positive | High | [INC-01](reports/INC-01.md) |
+| INC-02 | Same alerts reported. Engine run sent: the scenario's PowerShell and recon commands, parent `powershell.exe` | As committed: stock **92057 (L12)** for the encoded command — **100012 did not fire** — and 100016 on the 4th recon command. After the fixes: **100012 (L10)** on the encoded command; 100013 (L3) for `whoami` and `net user`; **100016 (L9) on the 3rd recon command, `net localgroup administrators`**; 100013 (L3) for `systeminfo` and `ipconfig /all` | True Positive | High | [INC-02](reports/INC-02.md) |
+| INC-03 | Same alerts reported. Engine run sent: Security 4720 | 100017 (L7) | True Positive | Medium | [INC-03](reports/INC-03.md) |
+| INC-04 | Same alerts reported. Engine run sent: Security 4732 → Administrators | 100018 (L12) | True Positive | Critical | [INC-04](reports/INC-04.md) |
+| INC-05 | Same alerts reported. Engine run sent: Sysmon 13 on the HKCU Run key | 100019 (L10) | True Positive | High | [INC-05](reports/INC-05.md) |
+| FP-01 | Same alerts reported. Engine run sent: Security 4625 ×2 then 4624 | Only Wazuh stock rules: 60122 ×2 (L5), 60118 (L3). No BlueWatch rule — DET-01/02 are SSH-only, so the Windows lock-screen pattern does not hit them | False Positive (benign) | Low | [FP-01](reports/FP-01.md) |
 
 Evidence: the raw alerts for each scenario are in `evidence/engine_replay/<ID>_alerts.json`, with
 the console output in `evidence/engine_replay/scenario_run_transcript.txt`, the post-fix regression
@@ -100,7 +102,7 @@ the text and data items taken from this run. Screenshots are not part of the che
 
 Output of `python3 scripts/report_generator.py --stats reports/data/ --out reports/SUMMARY.md`.
 These count the six reports above, which are built from alerts observed in the engine run, not from
-executed VM scenarios:
+VM exports:
 
 ```
 stats for 6 incident(s) written to reports/SUMMARY.md
@@ -172,10 +174,9 @@ Things to know, learned the hard way during the run:
 - Rule 100010 keeps the `authentication_failures` group on purpose; Wazuh's stock rule 40112 keys on it.
 - `100012` and `100013` depend on a hard-coded list of stock rule IDs. After a Wazuh upgrade, regenerate it with `grep -o 'rule id="[0-9]*"' /var/ossec/ruleset/rules/0800-sysmon_id_1.xml` and compare it with the `<if_sid>` lines (82 IDs, 92000–92081, on 4.14.11).
 
-## Still to do on the real lab
+## Still to do
 
-Add the results of the VM run: the alert exports and outcomes for the six scenarios (text exports,
-no screenshots). Replace the engine-run files in `evidence/<incident>/` and `reports/data/` with
-data from that run, regenerate the reports, flip "Executed?" in the incident table, and re-check
-DET-03/06/07 against events from a real Sysmon install (the engine run used hand-built events in
-the agent's format). No defect from the engine run is left open.
+The VM run is reported but not evidenced. To close that gap, add the alert exports from it (text, no
+screenshots) to `evidence/<incident>/`, replacing the engine-run files, regenerate `reports/data/` and
+the reports from them, and note any difference in timing or fields. No defect from the engine run is
+left open.

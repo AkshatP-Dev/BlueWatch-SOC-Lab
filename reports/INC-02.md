@@ -8,7 +8,7 @@
 - **DET-03 (`100012`, level 10)** fired on the encoded launch.
 - **DET-06 (`100016`, level 9)** fired on the third distinct recon command, `net localgroup administrators`, 8 s after the launch.
 
-**Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded. The input events were scripted from the scenario steps and sent to that manager, not collected from a running VM, so the VM scenario itself was **not executed** and there are no screenshots, Event Viewer entries or raw VM logs. Raw alert records: `evidence/engine_replay/INC-02_alerts.json`.
+**Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The lab owner also ran the scenario on the VM lab and reports the same alerts. No export, log or screenshot from that VM run is included here, so the timestamps and raw records below come from the engine run. Raw alert records: `evidence/engine_replay/INC-02_alerts.json`.
 
 
 ## Detection
@@ -37,7 +37,7 @@ WIN-ENDPOINT\labuser
 - `evidence/engine_replay/scenario_run_transcript.txt` — console output of the run
 - `evidence/engine_replay/regression_after_fixes.txt` — DET-03 with different parent processes and `-File`, and the DET-06 threshold cases, after the fixes
 - `evidence/engine_replay/det03_parent_process_ab.txt` — the same encoded command with three different parent processes, observed before the fixes
-- Not available: screenshots, Windows Event Viewer entries and raw VM logs (VM scenario not run)
+- Not included: alert exports and logs from the lab owner's VM run (no screenshots were taken)
 
 
 ## Investigation
@@ -63,7 +63,7 @@ None observed: the encoded payload and the recon commands are read-only, and not
 
 
 ## Containment
-Not performed (no live host). Planned per [INCIDENT_RESPONSE.md](../INCIDENT_RESPONSE.md): terminate the PowerShell process if still running.
+Not recorded in this report. Planned per [INCIDENT_RESPONSE.md](../INCIDENT_RESPONSE.md): terminate the PowerShell process if still running.
 
 
 ## Remediation
@@ -78,5 +78,5 @@ None required for read-only commands.
 
 
 ## Final Disposition
-Escalate (true positive, as the scenario is designed). Detection coverage: encoded command by DET-03 (`100012`), recon sequence by DET-06 (`100016`). Response not carried out (no live host).
+Escalate (true positive, as the scenario is designed). Detection coverage: encoded command by DET-03 (`100012`), recon sequence by DET-06 (`100016`). Response actions are not recorded in this report.
 
