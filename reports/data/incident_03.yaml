@@ -13,7 +13,9 @@ summary: |
 
   Windows Security event 4720 reported a new local account `svc_update`, created by `adminuser`. BlueWatch DET-04 (`100017`, level 7) fired.
 
-  **Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The lab owner also ran the scenario on the VM lab and reports the same alerts. No export, log or screenshot from that VM run is included here, so the timestamps and raw records below come from the engine run. Raw alert records: `evidence/engine_replay/INC-03_alerts.json`.
+  **VM run (Reported):** the lab owner ran this scenario on the VM lab; DET-04 (`100017`) fired, as in the engine run.
+
+  **Evidence basis:** the alerts, timestamps and raw records below were observed in an engine run on 2026-12-05: a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The VM run above is Reported by the lab owner; no export, log or screenshot from it is included here. Raw alert records: `evidence/engine_replay/INC-03_alerts.json`.
 timeline: |
   | Time (UTC, manager clock) | Event sent | Alert observed |
   |---|---|---|

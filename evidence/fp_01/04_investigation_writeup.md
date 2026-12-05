@@ -5,7 +5,9 @@
 
 Two failed Windows logons (event 4625) for `labuser` 5 s apart were followed by a successful logon (event 4624), all logon type 2 (interactive) from `127.0.0.1`. **No BlueWatch rule fired**: DET-01 and DET-02 only read the Linux `auth.log`. Only Wazuh's own low-level rules alerted (60122 at level 5 twice, 60118 at level 3).
 
-**Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The lab owner also ran the scenario on the VM lab and reports the same alerts. No export, log or screenshot from that VM run is included here, so the timestamps and raw records below come from the engine run. Raw alert records: `evidence/engine_replay/FP-01_alerts.json`.
+**VM run (Reported):** the lab owner ran this scenario on the VM lab; no BlueWatch rule fired, as in the engine run.
+
+**Evidence basis:** the alerts, timestamps and raw records below were observed in an engine run on 2026-12-05: a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The VM run above is Reported by the lab owner; no export, log or screenshot from it is included here. Raw alert records: `evidence/engine_replay/FP-01_alerts.json`.
 
 ## Investigation
 Applying the four fastest discriminators from [INVESTIGATION_PLAYBOOK.md](../../INVESTIGATION_PLAYBOOK.md):

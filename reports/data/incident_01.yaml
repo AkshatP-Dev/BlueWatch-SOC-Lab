@@ -14,7 +14,9 @@ summary: |
 
   9 failed SSH password attempts for `labuser` from `192.168.56.1`, 3 seconds apart (24 s from the first to the last), were followed 3 seconds later by a successful login from the same address. BlueWatch DET-01 (`100010`, level 8) fired on the 5th failure and DET-02 (`100011`, level 12) fired on the successful login. Wazuh's own rule 5763 (level 10, brute force) fired on the 9th failure.
 
-  **Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The lab owner also ran the scenario on the VM lab and reports the same alerts. No export, log or screenshot from that VM run is included here, so the timestamps and raw records below come from the engine run. Raw alert records: `evidence/engine_replay/INC-01_alerts.json`.
+  **VM run (Reported):** the lab owner ran this scenario on the VM lab; DET-01 (`100010`) and DET-02 (`100011`) fired, as in the engine run.
+
+  **Evidence basis:** the alerts, timestamps and raw records below were observed in an engine run on 2026-12-05: a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The VM run above is Reported by the lab owner; no export, log or screenshot from it is included here. Raw alert records: `evidence/engine_replay/INC-01_alerts.json`.
 timeline: |
   | Time (UTC, manager clock) | Event sent | Alert observed |
   |---|---|---|
