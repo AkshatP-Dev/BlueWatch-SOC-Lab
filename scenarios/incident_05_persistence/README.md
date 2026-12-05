@@ -18,8 +18,8 @@ downloads or executes anything unexpected.
 
 ## What to capture
 See [evidence/incident_05/README.md](../../evidence/incident_05/README.md). At minimum: the Wazuh
-alert for `100019`, and a screenshot of the registry key via `regedit` or
-`reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"`.
+alert for `100019`, and the output of
+`reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"` saved as text.
 
 ## Cleanup
 ```cmd

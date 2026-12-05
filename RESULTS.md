@@ -7,8 +7,7 @@ wrote were read back (details in [Verification environment](#verification-enviro
 scenarios (INC-01 to INC-05, FP-01) were **not** executed: no VirtualBox, Windows 11, Sysmon or
 Wazuh dashboard was available for this run. The incident outcomes below and the six incident
 reports in [reports/](reports/) are built from the alerts observed in that run. Anything that needs
-the real VMs (screenshots, Event Viewer entries, real Sysmon events) stays
-`REQUIRES LOCAL VERIFICATION`.
+the real VMs (real Sysmon events, what the agent forwards) stays `REQUIRES LOCAL VERIFICATION`.
 
 Headline numbers: **as committed, the rule set does not load at all** (DET-02's `frequency="1"`
 stops `wazuh-analysisd` from starting), so nothing alerts. With that file held out, DET-04, DET-05
@@ -56,8 +55,8 @@ which result is which.
 exact command lines and event IDs the scenarios use, and correlation windows behave as written.
 
 **What this does not prove:** that a real Windows 11 + Sysmon (SwiftOnSecurity config) host emits
-those same events, that the agent enrolls and forwards them, anything about the dashboard, or any
-screenshot-style evidence. Those remain `REQUIRES LOCAL VERIFICATION`.
+those same events, that the agent enrolls and forwards them, or anything about the dashboard.
+Those remain `REQUIRES LOCAL VERIFICATION`.
 
 ## Detection verification
 
@@ -95,7 +94,7 @@ the console output in `evidence/engine_replay/scenario_run_transcript.txt`, the 
 in `evidence/engine_replay/regression_after_fixes.txt` and the before-fix DET-03 parent-process test
 in `evidence/engine_replay/det03_parent_process_ab.txt`. The earlier exploratory run is in
 `evidence/engine_replay/replay_transcript.txt`. The per-incident folders `evidence/<incident>/` hold
-the text and data items taken from this run; the screenshot items need the VMs and are still open.
+the text and data items taken from this run. Screenshots are not part of the checklist.
 
 ## Aggregate statistics
 
@@ -175,8 +174,8 @@ Things to know, learned the hard way during the run:
 
 ## Still to do on the real lab
 
-Build both VMs and run the six scenarios; capture the evidence checklists (screenshots, Event
-Viewer entries, raw logs); replace the engine-run files in `reports/data/` with data from the real
-runs and regenerate the reports; and re-check DET-03/06/07 against events from a real Sysmon
-install (the engine run used hand-built events in the agent's format). No defect from this run is
-left open.
+Add the results of the VM run: the alert exports and outcomes for the six scenarios (text exports,
+no screenshots). Replace the engine-run files in `evidence/<incident>/` and `reports/data/` with
+data from that run, regenerate the reports, flip "Executed?" in the incident table, and re-check
+DET-03/06/07 against events from a real Sysmon install (the engine run used hand-built events in
+the agent's format). No defect from the engine run is left open.

@@ -39,8 +39,8 @@ each other should trigger DET-06.
 
 ## What to capture
 See [evidence/incident_02/README.md](../../evidence/incident_02/README.md). At minimum: the Wazuh
-alerts for `100012` and `100016`, and a screenshot/transcript of the PowerShell window showing
-exactly what was typed and when.
+alerts for `100012` and `100016`, and a text transcript of the PowerShell session (`Start-Transcript`)
+showing exactly what was typed and when.
 
 ## Cleanup
 Nothing to revert — `Get-Process`/`whoami`/`net user`/`systeminfo`/`ipconfig` are all read-only.

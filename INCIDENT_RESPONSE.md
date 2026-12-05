@@ -13,12 +13,12 @@ or destructive, per this project's own [SECURITY.md](SECURITY.md) constraints.
 | Remove a persistence entry | `reg delete "HKCU\...\Run" /v UpdateCheck /f` | INC-05 |
 | Terminate a running process | `Stop-Process` / Task Manager, if still running | INC-02 |
 | Isolate a lab endpoint | Detach the VM's virtual NIC, or set its VirtualBox network adapter to "Not attached" | Any |
-| Collect evidence | Export the relevant Wazuh alert JSON + raw log window + screenshots **before** reverting anything | All — always first |
+| Collect evidence | Export the relevant Wazuh alert JSON + raw log window + any command output **before** reverting anything | All — always first |
 
 ## Order matters
 
 Evidence collection happens *before* containment/response in every incident. Reverting a change
-first and screenshotting after is backwards — a real mistake worth deliberately avoiding here so
+first and capturing the evidence after is backwards — a real mistake worth deliberately avoiding here so
 it's a lesson rather than an accident encountered for the first time on a real incident.
 
 ## Per-incident response summary

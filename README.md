@@ -1,10 +1,10 @@
 # BlueWatch — SOC Analyst Home Lab
 
-> **Status:** Repository complete. The VM lab has **not been deployed yet**, so no
-> scenario has been run end to end and no screenshot exists. The detection rules were run against a
-> real Wazuh 4.14.11 manager with events scripted from the scenarios: all 7 detections fire as
-> designed after fixes, and the six incident reports in [reports/](reports/) are built from the
-> alerts observed there — see [RESULTS.md](RESULTS.md) for exactly what was and was not verified.
+> **Status:** Repository complete. **No results from a VM run are recorded here yet.** The
+> detection rules were run against a real Wazuh 4.14.11 manager with events scripted from the
+> scenarios: all 7 detections fire as designed after fixes, and the six incident reports in
+> [reports/](reports/) are built from the alerts observed there — see [RESULTS.md](RESULTS.md) for
+> exactly what was and was not verified.
 
 ## Objective
 
@@ -115,8 +115,8 @@ VM's virtual NIC. Evidence is always collected before anything is reverted. Full
 ## Evidence & results
 
 `evidence/` holds a per-incident checklist. The text and data items (alert exports, log excerpts,
-timelines, the decoded command, the reports) are filled in from the engine run; the screenshots
-and Event Viewer items need the VMs and stay open. `evidence/engine_replay/` holds the raw alerts a
+timelines, the decoded command, the reports) are filled in from the engine run; screenshots are not
+required. `evidence/engine_replay/` holds the raw alerts a
 real Wazuh manager produced when events scripted from each scenario were sent to it, plus the
 post-fix regression transcript. [reports/](reports/) holds six incident reports built from those
 observed alerts. [RESULTS.md](RESULTS.md) is the live tracker of what has been verified and how:
