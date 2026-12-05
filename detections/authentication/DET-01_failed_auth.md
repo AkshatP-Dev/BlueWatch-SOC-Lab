@@ -18,7 +18,7 @@ SOC skill, not a one-time setting.
 
 ## Expected alert
 A single Wazuh alert at level 8, rule ID `100010`, on the 5th failure within the window — not one
-alert per failed attempt. Fields to expect: `agent.name: socsrv`, `data.srcip`, `data.srcuser`,
+alert per failed attempt. Fields to expect: `agent.name: socsrv`, `data.srcip`, `data.dstuser` (Wazuh stores the SSH username there, not in `srcuser`),
 `rule.mitre.id: ["T1110.001"]`.
 
 ## Investigation steps

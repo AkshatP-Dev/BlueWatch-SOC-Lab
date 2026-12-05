@@ -1,8 +1,9 @@
 # BlueWatch — SOC Analyst Home Lab
 
-> **Status:** Repository complete. The lab has **not been deployed yet**. Every result, alert, and
-> screenshot referenced below is a checklist item, not a captured artifact — see
-> [RESULTS.md](RESULTS.md) for the live tracker of what's actually been verified.
+> **Status:** Repository complete. The VM lab has **not been deployed yet**, so no
+> scenario has been run end to end and no screenshot exists. The detection rules were replayed
+> with synthetic events against a real Wazuh 4.14.11 manager (6 of 7 work after fixes; DET-06 is
+> partial) — see [RESULTS.md](RESULTS.md) for exactly what was and was not verified.
 
 ## Objective
 
@@ -159,11 +160,10 @@ _To be completed after the lab is deployed and the incidents are actually run �
   integration.
 - The Windows endpoint runs a 90-day Microsoft evaluation license — not a persistent production
   system (see [SECURITY.md](SECURITY.md)).
-- Two field names used in three custom rules (`commandLine`, `targetObject`) were inferred by
-  naming convention rather than independently confirmed against Wazuh's published source —
-  flagged explicitly in
-  [DETECTIONS.md](DETECTIONS.md#a-note-on-field-name-verification) and in the rule files
-  themselves, to verify locally before trusting.
+- The two Sysmon field names flagged earlier as inferred (`commandLine`, `targetObject`) were
+  confirmed on Wazuh 4.14.11 — see [DETECTIONS.md](DETECTIONS.md#a-note-on-field-name-verification).
+  Known open issues (DET-06 threshold and `net.exe` building block) are listed in
+  [RESULTS.md](RESULTS.md#defects-found-and-fixed-while-running-this).
 - Detection and response are manual — there is no SOAR-style automation, by design.
 
 ## A note on how this was built

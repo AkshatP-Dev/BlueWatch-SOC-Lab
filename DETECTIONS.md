@@ -31,10 +31,9 @@ internet mid-scenario, or touching a machine outside this lab.
 
 ## A note on field-name verification
 
-Three rules (`DET-03`, `DET-06`, `DET-07`) reference a Sysmon eventdata field
-(`win.eventdata.commandLine`, `win.eventdata.targetObject`) that was inferred by a consistent naming
-pattern rather than found verbatim in the portion of Wazuh's published ruleset this lab was built
-against — see the comment headers in the corresponding XML files in `wazuh-config/rules/`. This is
-flagged rather than hidden on purpose. Verifying (and if necessary correcting) a field name against
-your own decoded output before trusting a rule is normal detection-engineering practice, not a sign
-something is broken — see [TESTING.md](TESTING.md).
+The two Sysmon fields that were originally flagged as inferred, `win.eventdata.commandLine`
+(DET-03, DET-06) and `win.eventdata.targetObject` (DET-07), were checked on 2026-12-05 against a
+real Wazuh 4.14.11 manager: its own decoder produces both names from Sysmon event data, and both
+are used throughout Wazuh's shipped ruleset (`0800-sysmon_id_1.xml`, `0860-sysmon_id_13.xml`).
+They are confirmed for that version. Re-check after upgrading Wazuh — see [RESULTS.md](RESULTS.md)
+for everything else the replay found, including the DET-06 issues that are still open.

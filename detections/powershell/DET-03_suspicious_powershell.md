@@ -21,10 +21,9 @@ One alert at level 10, rule ID `100012`, per matching process launch. Fields to 
 `agent.name: win-endpoint`, `win.eventdata.image` ending in `powershell.exe`,
 `win.eventdata.commandLine` containing the encoded/hidden flags.
 
-> **Field-name note:** `win.eventdata.commandLine` was not independently confirmed against Wazuh's
-> published ruleset source when this rule was written (see the comment header in
-> `bluewatch_powershell.xml`) — verify it against your own decoded Sysmon output before trusting this
-> rule blind. See [TESTING.md](../../TESTING.md).
+> **Field-name note:** `win.eventdata.commandLine` was confirmed on 2026-12-05 against Wazuh
+> 4.14.11 (its decoder produces it and its own Sysmon rules use it). See [RESULTS.md](../../RESULTS.md)
+> for the `-NoProfile` fix and the open `-File C:\x.ps1` oddity.
 
 ## Investigation steps
 1. Decode the `-EncodedCommand` payload (it's base64 — `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String("..."))` in PowerShell, or any base64/UTF-16LE decoder) and read what it actually does.

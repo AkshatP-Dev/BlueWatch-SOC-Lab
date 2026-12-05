@@ -10,6 +10,10 @@
 | **Severity** | Medium (level 9) |
 | **ATT&CK mapping** | [T1082](https://attack.mitre.org/techniques/T1082/) — System Information Discovery, [T1087.001](https://attack.mitre.org/techniques/T1087/001/) — Account Discovery: Local Account |
 
+> **Known issues (replayed against Wazuh 4.14.11, open):** the rule fires at 2 matching commands
+> rather than 3, and `net user` / `net localgroup` never count because Wazuh's stock rule 92031
+> claims them before building block `100014`. Details and untested fixes: [RESULTS.md](../../RESULTS.md).
+
 ## Why it matters
 Each command alone is completely ordinary admin activity — that's exactly why this can't be a
 single-event rule. It's the *sequence and velocity* that's suspicious: a real admin runs these

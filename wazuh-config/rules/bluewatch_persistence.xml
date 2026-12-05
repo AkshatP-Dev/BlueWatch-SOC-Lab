@@ -1,12 +1,10 @@
 <!--
   BlueWatch custom rules — persistence (DET-07)
 
-  win.system.eventID confirmed against Wazuh's own ruleset (see the other
-  files in this directory for the source). win.eventdata.targetObject is
-  inferred by the same PascalCase-to-camelCase pattern as
-  win.eventdata.commandLine in bluewatch_powershell.xml (Sysmon's own
-  schema calls this field "TargetObject") and carries the same
-  verify-before-relying-on-it caveat — see that file's comment header.
+  win.system.eventID and win.eventdata.targetObject are both confirmed:
+  the manager's windows_eventchannel decoder produces targetObject from
+  Sysmon's "TargetObject" data item, and Wazuh's own
+  rules/0860-sysmon_id_13.xml uses it (verified on 4.14.11, RESULTS.md).
 
   Custom rule ID: 100019.
 -->

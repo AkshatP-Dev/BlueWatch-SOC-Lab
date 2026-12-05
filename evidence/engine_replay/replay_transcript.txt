@@ -1,0 +1,141 @@
+BlueWatch engine replay transcript — 2026-12-05
+Manager: Wazuh 4.14.11 (wazuh-manager apt package), Ubuntu 24.04 container, no dashboard.
+All events are SYNTHETIC. Windows events were sent in the agent wire format on the EventChannel
+queue; SSH events as sshd syslog lines. Each line shows the alert(s) alerts.json received.
+Sections are labelled with which rule version was loaded at the time.
+
+==================== [committed rules, bluewatch_auth.xml held out: file does not load] ====================
+manager start error with the committed file:
+  wazuh-analysisd: ERROR: rules_op: Invalid frequency: 1. Must be higher than 1 and lower than 10000.
+  wazuh-analysisd: CRITICAL: (1220): Error loading the rules: 'etc/rules/bluewatch_auth.xml'.
+
+--- DET-03, committed regex ---
+  - INC-02 exact: -NoProfile -WindowStyle Hidden -EncodedCommand   -> 100012 (lvl 10)
+  - -enc only                                                      -> 100012 (lvl 10)
+  - -EncodedCommand only (no hidden/nop)                           -> 100012 (lvl 10)
+  - -NoProfile -WindowStyle Hidden -File (no encoding)             -> NO ALERT   (input contained "-File C:\x.ps1" - see RESULTS.md, open item 7)
+  - -nop -w hidden (short forms)                                   -> 100012 (lvl 10)
+  - -ep bypass -w hidden (no -nop)                                 -> NO ALERT
+  - NEG: benign powershell -Command Get-Date                       -> NO ALERT
+  - NEG: notepad.exe -enc foo (not powershell)                     -> NO ALERT
+
+--- DET-06 INC-02 step 2: whoami, net user, net localgroup, systeminfo, ipconfig
+  - whoami                                                         -> 100013 (lvl 3)
+  - net user                                                       -> 92031 (lvl 3)
+  - net localgroup administrators                                  -> 92031 (lvl 3)
+  - systeminfo                                                     -> 100016 (lvl 9)
+  - ipconfig /all                                                  -> 100015 (lvl 3)
+--- DET-06 negative: only 2 recon commands
+  - whoami                                                         -> 100013 (lvl 3)
+  - net user                                                       -> 92031 (lvl 3)
+--- DET-06: three of the SAME command (docs say 'any combination, not three of the same')
+  - whoami #1                                                      -> 100013 (lvl 3)
+  - whoami #2                                                      -> 100016 (lvl 9)
+  - whoami #3                                                      -> 100013 (lvl 3)
+  - whoami #4                                                      -> 100016 (lvl 9)
+--- DET-07 INC-05 reg add HKCU Run
+  - INC-05 exact (HKU\<SID>\SOFTWARE\...\Run\UpdateCheck)          -> 100019 (lvl 10)
+  - HKLM RunOnce\Evil                                              -> 100019 (lvl 10)
+  - NEG: unrelated key (Explorer\Foo)                              -> NO ALERT
+  - NEG: the Run key itself, no value under it                     -> 92302 (lvl 6)
+--- DET-04 INC-03 net user svc_update /add
+  - Security 4720 svc_update                                       -> 100017 (lvl 7)
+--- DET-05 INC-04 net localgroup administrators svc_update /add
+  - Security 4732 -> Administrators                                -> 100018 (lvl 12)
+  - Security 4732 -> Remote Desktop Users                          -> 100018 (lvl 12)
+--- FP-01 Windows lock-screen retry: 4625 x2 then 4624
+  - 4625 #1                                                        -> 60122 (lvl 5)
+  - 4625 #2                                                        -> 60122 (lvl 5)
+  - 4624                                                           -> 60118 (lvl 3)
+
+[exited with code 0]
+
+==================== [committed auth rules minus 100011: DET-01 alone] ====================
+--- DET-01 only (original 100010, frequency=5), INC-01 pacing: 9 failures 3s apart
+  failed password #1..#7 -> 5760 (lvl 5);  #8 -> 5763 (lvl 10, stock);  #9 -> 5760 (lvl 5)
+  100010 never fired.
+
+==================== [committed auth + frequency=2 only] ====================
+--- INC-01 shape, 9 failures 3s apart then success
+  failures #1..#7 -> 5760 (lvl 5);  #8 -> 5763 (lvl 10);  #9 -> 5760 (lvl 5)
+  success         -> 40112 (lvl 12, stock "Multiple authentication failures followed by a success")
+  100010 / 100011 never fired.
+
+==================== [FIXED rules] ====================
+Note: everything down to the heading "DET-03 -NoProfile gap, fixed regex" ran on an intermediate
+DET-02 variant (<if_sid>40112</if_sid> only). It missed the "5 failures then immediate success"
+case, which led to the final <if_sid>5715, 40112</if_sid>. Blocks from that heading onward ran on
+the final rules in this repo's hand-over.
+--- INC-01 shape with FIXED rules: 9 failures 3s apart then success
+  - fail #1 user=labuser src=192.168.56.131                        -> 5760 (lvl 5)
+  - fail #2 user=labuser src=192.168.56.131                        -> 5760 (lvl 5)
+  - fail #3 user=labuser src=192.168.56.131                        -> 5760 (lvl 5)
+  - fail #4 user=labuser src=192.168.56.131                        -> 5760 (lvl 5)
+  - fail #5 user=labuser src=192.168.56.131                        -> 100010 (lvl 8)
+  - fail #6 user=labuser src=192.168.56.131                        -> 5760 (lvl 5)
+  - fail #7 user=labuser src=192.168.56.131                        -> 5760 (lvl 5)
+  - fail #8 user=labuser src=192.168.56.131                        -> 5760 (lvl 5)
+  - fail #9 user=labuser src=192.168.56.131                        -> 5763 (lvl 10)
+  - ok   #10 user=labuser src=192.168.56.131                       -> 100011 (lvl 12)
+     -> 100010 lvl 8 {"srcip": "192.168.56.131", "srcport": "50005", "dstuser": "labuser"} | mitre ['T1110.001'] | agent socsrv
+     -> 100011 lvl 12 {"srcip": "192.168.56.131", "srcport": "50010", "dstuser": "labuser"} | mitre ['T1110', 'T1078.003'] | agent socsrv
+--- DET-02 negative: success with no prior failures
+  - ok   #1 user=labuser src=192.168.56.132                        -> 5715 (lvl 3)
+--- DET-02 negative: 3 failures then success
+  - fail #1 user=labuser src=192.168.56.133                        -> 5760 (lvl 5)
+  - fail #2 user=labuser src=192.168.56.133                        -> 5760 (lvl 5)
+  - fail #3 user=labuser src=192.168.56.133                        -> 5760 (lvl 5)
+  - ok   #4 user=labuser src=192.168.56.133                        -> 5715 (lvl 3)
+--- DET-02 negative: 5 failures from .134, success from .135
+  - fail #1 user=labuser src=192.168.56.134                        -> 5760 (lvl 5)
+  - fail #2 user=labuser src=192.168.56.134                        -> 5760 (lvl 5)
+  - fail #3 user=labuser src=192.168.56.134                        -> 5760 (lvl 5)
+  - fail #4 user=labuser src=192.168.56.134                        -> 5760 (lvl 5)
+  - fail #5 user=labuser src=192.168.56.134                        -> 100010 (lvl 8)
+  - ok   #6 user=labuser src=192.168.56.135                        -> 5715 (lvl 3)
+--- DET-02 negative: 5 failures as labuser, success as root, same source
+  - fail #1 user=labuser src=192.168.56.136                        -> 5760 (lvl 5)
+  - fail #2 user=labuser src=192.168.56.136                        -> 5760 (lvl 5)
+  - fail #3 user=labuser src=192.168.56.136                        -> 5760 (lvl 5)
+  - fail #4 user=labuser src=192.168.56.136                        -> 5760 (lvl 5)
+  - fail #5 user=labuser src=192.168.56.136                        -> 100010 (lvl 8)
+  - ok   #6 user=root src=192.168.56.136                           -> 5715 (lvl 3)
+--- DET-03 -NoProfile gap, fixed regex (analysisd warmed up)
+  - sanity: INC-02 exact still fires                               -> 100012 (lvl 10)
+  - -NoProfile -WindowStyle Hidden -File (was NO ALERT)            -> NO ALERT
+  - -WindowStyle Hidden -NoProfile (reverse order)                 -> NO ALERT
+  - NEG: -NoProfile only                                           -> NO ALERT
+  - NEG: -WindowStyle Hidden only                                  -> NO ALERT
+--- DET-02 threshold case: 5 failures then immediate success
+  - fail #1 user=labuser src=192.168.56.141                        -> 5760 (lvl 5)
+  - fail #2 user=labuser src=192.168.56.141                        -> 5760 (lvl 5)
+  - fail #3 user=labuser src=192.168.56.141                        -> 5760 (lvl 5)
+  - fail #4 user=labuser src=192.168.56.141                        -> 5760 (lvl 5)
+  - fail #5 user=labuser src=192.168.56.141                        -> 100010 (lvl 8)
+  - ok   #6 user=labuser src=192.168.56.141                        -> 100011 (lvl 12)
+--- DET-02 INC-01 case: 9 failures 3s apart then success
+  - fail #1 user=labuser src=192.168.56.142                        -> 5760 (lvl 5)
+  - fail #2 user=labuser src=192.168.56.142                        -> 5760 (lvl 5)
+  - fail #3 user=labuser src=192.168.56.142                        -> 5760 (lvl 5)
+  - fail #4 user=labuser src=192.168.56.142                        -> 5760 (lvl 5)
+  - fail #5 user=labuser src=192.168.56.142                        -> 100010 (lvl 8)
+  - fail #6 user=labuser src=192.168.56.142                        -> 5760 (lvl 5)
+  - fail #7 user=labuser src=192.168.56.142                        -> 5760 (lvl 5)
+  - fail #8 user=labuser src=192.168.56.142                        -> 5760 (lvl 5)
+  - fail #9 user=labuser src=192.168.56.142                        -> 5763 (lvl 10)
+  - ok   #10 user=labuser src=192.168.56.142                       -> 100011 (lvl 12)
+--- DET-02 negative: success with no failures
+  - ok   #1 user=labuser src=192.168.56.143                        -> 5715 (lvl 3)
+--- DET-02 negative: 5 failures as labuser, success as root
+  - fail #1 user=labuser src=192.168.56.144                        -> 5760 (lvl 5)
+  - fail #2 user=labuser src=192.168.56.144                        -> 5760 (lvl 5)
+  - fail #3 user=labuser src=192.168.56.144                        -> 5760 (lvl 5)
+  - fail #4 user=labuser src=192.168.56.144                        -> 5760 (lvl 5)
+  - fail #5 user=labuser src=192.168.56.144                        -> 100010 (lvl 8)
+  - ok   #6 user=root src=192.168.56.144                           -> 5715 (lvl 3)
+--- DET-03 fixed regex, isolation test
+  - -NoProfile -WindowStyle Hidden -c Get-Date                     -> 100012 (lvl 10)
+  - -nop -w hidden -File C:\x.ps1                                  -> NO ALERT
+  - -NoProfile -WindowStyle Hidden -File C:\x.ps1                  -> NO ALERT
+  - -NoProfile -w hidden -c Get-Date                               -> 100012 (lvl 10)
+  - -nop -WindowStyle Hidden -c Get-Date                           -> 100012 (lvl 10)

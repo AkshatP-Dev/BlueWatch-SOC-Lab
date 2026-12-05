@@ -10,6 +10,11 @@
 | **Severity** | High (level 12) |
 | **ATT&CK mapping** | [T1110](https://attack.mitre.org/techniques/T1110/) (the attempt) → [T1078.003](https://attack.mitre.org/techniques/T1078/003/) (Valid Accounts: Local Accounts, once the credential works) |
 
+> **Implementation note (verified on Wazuh 4.14.11):** Wazuh's stock rule 40112 ("Multiple
+> authentication failures followed by a success", level 12) claims this login first, so the rule is
+> declared under both `5715` and `40112` (`<if_sid>5715, 40112</if_sid>`). `frequency` must be at
+> least 2 (`frequency="1"` is rejected); `2` means "this login plus one earlier 100010 alert".
+
 ## Why it matters
 This is a correlation rule on purpose. A single failed login is noise. A single successful login is
 completely normal. Failures-then-success, for the *same* account and source, in a short window, is a

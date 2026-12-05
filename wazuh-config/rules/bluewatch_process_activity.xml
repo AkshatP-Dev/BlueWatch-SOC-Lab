@@ -8,8 +8,18 @@
   within 30 seconds. if_matched_group is the group-based counterpart to
   if_matched_sid used in bluewatch_auth.xml.
 
-  Field names: see the verification note in bluewatch_powershell.xml —
-  the same win.eventdata.commandLine caveat applies here.
+  Field names: win.eventdata.commandLine is confirmed (see
+  bluewatch_powershell.xml).
+
+  KNOWN ISSUES (replayed against Wazuh 4.14.11, see RESULTS.md, DET-06):
+    1. 100016 fires at 2 matching events, not 3: two "whoami" 1.5 s apart
+       were enough. frequency="3" with if_matched_group counts one fewer
+       than if_matched_sid does.
+    2. 100014 (net user / net localgroup) never fires: Wazuh's own rule
+       92031 ("Discovery activity executed", matches net.exe) claims those
+       events first, so net commands do not count towards DET-06.
+  Untested ideas: <if_sid>92031, 61603</if_sid> on 100014 and
+  frequency="4" on 100016.
 
   Custom rule IDs: 100013-100015 (building blocks), 100016 (DET-06 itself).
 -->
