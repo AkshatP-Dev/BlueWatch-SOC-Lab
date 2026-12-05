@@ -12,6 +12,11 @@
   full flag. Command lines containing "-File C:\x.ps1" did not match in
   testing even with -nop -w hidden (open item in RESULTS.md).
 
+  Known issue from testing (defect 9 in RESULTS.md): when the parent
+  process is powershell.exe, Wazuh's stock rule 92057 (level 12) claims an
+  -EncodedCommand launch first and this rule does not fire. With parent
+  cmd.exe or explorer.exe it fires. Not fixed; the rule logic is unchanged.
+
   Custom rule ID: 100012.
 -->
 <group name="bluewatch,windows,powershell,">

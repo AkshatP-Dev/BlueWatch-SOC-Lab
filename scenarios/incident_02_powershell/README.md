@@ -30,6 +30,12 @@ ipconfig /all | Select-Object -First 5
 Step 1 alone should trigger DET-03. Running at least 3 of the Step 2 commands within 30 seconds of
 each other should trigger DET-06.
 
+> **Observed in engine replay (2026-12-05):** because step 1 is typed in a PowerShell window (parent
+> `powershell.exe`), stock rule 92057 (level 12) fires and `100012` does not; `100016` fired after
+> only two building-block commands (`whoami` and `systeminfo`). See [RESULTS.md](../../RESULTS.md)
+> and [reports/INC-02.md](../../reports/INC-02.md). On the real lab, capture whichever alert
+> actually fires.
+
 ## What to capture
 See [evidence/incident_02/README.md](../../evidence/incident_02/README.md). At minimum: the Wazuh
 alerts for `100012` and `100016`, and a screenshot/transcript of the PowerShell window showing

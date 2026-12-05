@@ -2,8 +2,9 @@
 
 > **Status:** Repository complete. The VM lab has **not been deployed yet**, so no
 > scenario has been run end to end and no screenshot exists. The detection rules were replayed
-> with synthetic events against a real Wazuh 4.14.11 manager (6 of 7 work after fixes; DET-06 is
-> partial) — see [RESULTS.md](RESULTS.md) for exactly what was and was not verified.
+> with synthetic events against a real Wazuh 4.14.11 manager (5 of 7 work after fixes; DET-03 and
+> DET-06 are partial), and the six incident reports in [reports/](reports/) were generated from
+> that replay — see [RESULTS.md](RESULTS.md) for exactly what was and was not verified.
 
 ## Objective
 
@@ -113,10 +114,12 @@ VM's virtual NIC. Evidence is always collected before anything is reverted. Full
 
 ## Evidence & results
 
-`evidence/` holds a per-incident checklist of exactly which screenshots and log exports to
-capture — none of it exists yet. [RESULTS.md](RESULTS.md) is the live tracker of what's actually
-been verified. Nothing in this repository claims a result that hasn't been produced on real
-hardware.
+`evidence/` holds a per-incident checklist of the screenshots and log exports to capture — those
+don't exist yet — plus `evidence/engine_replay/`, the raw alerts a real Wazuh manager produced when
+synthetic events for each scenario were replayed. [reports/](reports/) holds six incident reports
+generated from that replay data. [RESULTS.md](RESULTS.md) is the live tracker of what has been
+verified and how: every result is labelled as an engine replay, and nothing here claims a VM run
+that did not happen.
 
 ## Testing
 
@@ -138,7 +141,7 @@ bluewatch-soc-lab/
 │   └── ossec.conf.snippets/    # <localfile> and <rule_dir> config snippets
 ├── detections/                 # 1 doc per detection, grouped by category
 ├── scenarios/                  # 5 incidents + 1 false positive, runnable steps
-├── evidence/                   # per-incident capture checklists (empty until run)
+├── evidence/                   # capture checklists + engine_replay/ alert records
 ├── reports/                    # incident-report YAML data + generated Markdown
 ├── dashboards/                 # exported Wazuh dashboard views (optional)
 └── scripts/                    # log_parser.py, timeline.py, report_generator.py + pytest suite
@@ -162,7 +165,8 @@ _To be completed after the lab is deployed and the incidents are actually run �
   system (see [SECURITY.md](SECURITY.md)).
 - The two Sysmon field names flagged earlier as inferred (`commandLine`, `targetObject`) were
   confirmed on Wazuh 4.14.11 — see [DETECTIONS.md](DETECTIONS.md#a-note-on-field-name-verification).
-  Known open issues (DET-06 threshold and `net.exe` building block) are listed in
+  Known open issues (DET-03 with a `powershell.exe` parent, DET-06 threshold and `net.exe`
+  building block) are listed in
   [RESULTS.md](RESULTS.md#defects-found-and-fixed-while-running-this).
 - Detection and response are manual — there is no SOAR-style automation, by design.
 
@@ -176,8 +180,8 @@ portfolio piece is that the pipeline was **designed** by the lab owner, who can 
 every rule, field, and workflow step is there — not generated end to end and taken on faith.
 Deployment, running the scenarios, and triaging the resulting alerts are the next step, not
 something claimed here in advance: see the status banner at the top of this file and
-[RESULTS.md](RESULTS.md), which stays a placeholder until a human actually produces that
-evidence.
+[RESULTS.md](RESULTS.md), which records what the engine replay verified and what still needs
+the real VM lab.
 
 ## Security & scope
 

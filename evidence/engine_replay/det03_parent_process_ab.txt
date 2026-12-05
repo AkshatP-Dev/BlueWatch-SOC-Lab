@@ -1,0 +1,17 @@
+# DET-03 (rule 100012) vs. the parent process of the same encoded PowerShell command.
+# Engine replay on 2026-12-05, Wazuh 4.14.11, repo rules loaded. Synthetic events; 2 runs per parent.
+# Command line (identical every time):
+#   powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADMA
+
+parent=cmd.exe         run1: 100012 (L10) BlueWatch DET-03: PowerShell launched with an encoded command or hidde
+parent=cmd.exe         run2: 100012 (L10) BlueWatch DET-03: PowerShell launched with an encoded command or hidde
+parent=explorer.exe    run1: 100012 (L10) BlueWatch DET-03: PowerShell launched with an encoded command or hidde
+parent=explorer.exe    run2: 100012 (L10) BlueWatch DET-03: PowerShell launched with an encoded command or hidde
+parent=powershell.exe  run1: 92057 (L12) Powershell.exe spawned a powershell process which executed a base64 en
+parent=powershell.exe  run2: 92057 (L12) Powershell.exe spawned a powershell process which executed a base64 en
+
+# Stock rule that wins when the parent is powershell.exe (/var/ossec/ruleset/rules/0800-sysmon_id_1.xml):
+#   <rule id="92057" level="12">
+#     <if_group>sysmon_event1</if_group>
+#     <field name="win.eventdata.parentImage" type="pcre2">(?i)powershell\.exe</field>
+#     <field name="win.eventdata.commandLine" type="pcre2">(?i)powershell\.exe.+\-\b(encodedcommand|e|ea|ec|encodeda|encode|en|enco)\b</field>

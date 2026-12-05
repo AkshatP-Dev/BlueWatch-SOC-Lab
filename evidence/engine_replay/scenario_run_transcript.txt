@@ -1,0 +1,32 @@
+# Engine replay, one run per scenario, 2026-12-05. Wazuh 4.14.11 manager (analysisd), repo rules loaded.
+# All events are SYNTHETIC; no VM, Windows host or real sshd was involved. Steps follow scenarios/*/README.md.
+# Alerts are what the manager wrote to alerts.json for each step (housekeeping alerts filtered out).
+
+### INC-01: SSH brute force -> successful login (9 failures 3 s apart, then 1 success)
+  - sshd Failed password #1 labuser from 192.168.56.1            -> 5760 (L5)
+  - sshd Failed password #2 labuser from 192.168.56.1            -> 5760 (L5)
+  - sshd Failed password #3 labuser from 192.168.56.1            -> 5760 (L5)
+  - sshd Failed password #4 labuser from 192.168.56.1            -> 5760 (L5)
+  - sshd Failed password #5 labuser from 192.168.56.1            -> 100010 (L8)
+  - sshd Failed password #6 labuser from 192.168.56.1            -> 5760 (L5)
+  - sshd Failed password #7 labuser from 192.168.56.1            -> 5760 (L5)
+  - sshd Failed password #8 labuser from 192.168.56.1            -> 5760 (L5)
+  - sshd Failed password #9 labuser from 192.168.56.1            -> 5763 (L10)
+  - sshd Accepted password labuser from 192.168.56.1             -> 100011 (L12)
+### INC-02: Encoded PowerShell followed by recon commands
+  - powershell -NoProfile -WindowStyle Hidden -EncodedCommand <b64> -> 92057 (L12)
+  - whoami                                                       -> 100013 (L3)
+  - net user                                                     -> 92033 (L3)
+  - net localgroup administrators                                -> 92033 (L3)
+  - systeminfo                                                   -> 100016 (L9)
+  - ipconfig /all                                                -> 100015 (L3)
+### INC-03: Local account created: net user svc_update /add
+  - Security 4720 TargetUserName=svc_update                      -> 100017 (L7)
+### INC-04: Account added to Administrators: net localgroup administrators svc_update /add
+  - Security 4732 member svc_update -> Administrators            -> 100018 (L12)
+### INC-05: Run-key persistence: reg add HKCU\...\Run /v UpdateCheck
+  - Sysmon 13 SetValue Run\UpdateCheck -> notepad.exe            -> 100019 (L10)
+### FP-01: Legitimate lock-screen retry: 4625 x2 then 4624 (logon type 2)
+  - Security 4625 #1 (labuser, type 2, 127.0.0.1)                -> 60122 (L5)
+  - Security 4625 #2 (labuser, type 2, 127.0.0.1)                -> 60122 (L5)
+  - Security 4624 (labuser, type 2, 127.0.0.1)                   -> 60118 (L3)

@@ -1,21 +1,37 @@
 # Reports
 
-This folder holds the real, generated incident reports — nothing here is pre-written, because
-nothing has been run yet (see [RESULTS.md](../RESULTS.md)).
+Generated incident reports, one per scenario, plus real aggregate counts.
+
+> **What these are built from:** an *engine replay* — synthetic events for each scenario sent to a
+> real Wazuh 4.14.11 manager on 2026-12-05 — not from executed VM scenarios. Each report says so in
+> its summary and names its raw alerts under [../evidence/engine_replay/](../evidence/engine_replay/).
+> After the real lab run, replace the files in `data/` with data from what was actually observed
+> and regenerate (commands below).
 
 ## Layout
 
 ```
 reports/
 ├── README.md          # this file
-├── data/               # your filled-in incident YAML files (you create these — see below)
-│   ├── incident_01.yaml
-│   └── ...
-├── INC-01.md            # generated — one Markdown report per incident
-├── INC-02.md
-├── ...
-└── SUMMARY.md           # generated — real aggregate counts across every file in data/
+├── data/               # incident YAML files the reports are generated from
+│   ├── incident_01.yaml ... incident_05.yaml
+│   └── fp_01.yaml
+├── INC-01.md ... INC-05.md, FP-01.md   # generated — one Markdown report per incident
+└── SUMMARY.md          # generated — aggregate counts across every file in data/
 ```
+
+| Report | Scenario | Severity | Classification |
+|---|---|---|---|
+| [INC-01](INC-01.md) | SSH brute force then successful login | High | True Positive |
+| [INC-02](INC-02.md) | Encoded PowerShell then recon commands | High | True Positive |
+| [INC-03](INC-03.md) | Unauthorized local account creation | Medium | True Positive |
+| [INC-04](INC-04.md) | Account added to Administrators | Critical | True Positive |
+| [INC-05](INC-05.md) | Registry Run-key persistence | High | True Positive |
+| [FP-01](FP-01.md) | Legitimate password retry | Low | False Positive |
+
+The events were scripted to match each scenario, so the classifications reflect the scenario
+design as much as an independent verdict. [INC-02](INC-02.md) records a real failure: BlueWatch
+DET-03 did not fire for the scenario's launch context.
 
 ## Generating a report
 

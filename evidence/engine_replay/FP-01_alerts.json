@@ -1,0 +1,175 @@
+{
+  "id": "FP-01",
+  "title": "Legitimate lock-screen retry: 4625 x2 then 4624 (logon type 2)",
+  "steps": [
+    {
+      "label": "Security 4625 #1 (labuser, type 2, 127.0.0.1)",
+      "sent_utc": "2026-12-05T08:32:26.388+00:00",
+      "alerts": [
+        {
+          "timestamp": "2026-12-05T08:32:26.388+0000",
+          "rule": {
+            "id": "60122",
+            "level": 5,
+            "description": "Logon Failure - Unknown user or bad password",
+            "groups": [
+              "windows",
+              "windows_security",
+              "authentication_failed"
+            ],
+            "firedtimes": 1,
+            "mitre": {
+              "id": [
+                "T1531"
+              ],
+              "tactic": [
+                "Impact"
+              ],
+              "technique": [
+                "Account Access Removal"
+              ]
+            }
+          },
+          "agent": {
+            "id": "001",
+            "name": "win-endpoint",
+            "ip": "192.168.56.20"
+          },
+          "location": "EventChannel",
+          "decoder": "windows_eventchannel",
+          "data": {
+            "win": {
+              "system": {
+                "eventID": "4625",
+                "providerName": "Microsoft-Windows-Security-Auditing",
+                "channel": "Security",
+                "computer": "win-endpoint"
+              },
+              "eventdata": {
+                "targetUserName": "labuser",
+                "subjectUserName": "WIN-ENDPOINT$",
+                "logonType": "2",
+                "status": "0xc000006d",
+                "subStatus": "0xc000006a",
+                "ipAddress": "127.0.0.1"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Security 4625 #2 (labuser, type 2, 127.0.0.1)",
+      "sent_utc": "2026-12-05T08:32:31.390+00:00",
+      "alerts": [
+        {
+          "timestamp": "2026-12-05T08:32:31.391+0000",
+          "rule": {
+            "id": "60122",
+            "level": 5,
+            "description": "Logon Failure - Unknown user or bad password",
+            "groups": [
+              "windows",
+              "windows_security",
+              "authentication_failed"
+            ],
+            "firedtimes": 2,
+            "mitre": {
+              "id": [
+                "T1531"
+              ],
+              "tactic": [
+                "Impact"
+              ],
+              "technique": [
+                "Account Access Removal"
+              ]
+            }
+          },
+          "agent": {
+            "id": "001",
+            "name": "win-endpoint",
+            "ip": "192.168.56.20"
+          },
+          "location": "EventChannel",
+          "decoder": "windows_eventchannel",
+          "data": {
+            "win": {
+              "system": {
+                "eventID": "4625",
+                "providerName": "Microsoft-Windows-Security-Auditing",
+                "channel": "Security",
+                "computer": "win-endpoint"
+              },
+              "eventdata": {
+                "targetUserName": "labuser",
+                "subjectUserName": "WIN-ENDPOINT$",
+                "logonType": "2",
+                "status": "0xc000006d",
+                "subStatus": "0xc000006a",
+                "ipAddress": "127.0.0.1"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Security 4624 (labuser, type 2, 127.0.0.1)",
+      "sent_utc": "2026-12-05T08:32:36.392+00:00",
+      "alerts": [
+        {
+          "timestamp": "2026-12-05T08:32:36.392+0000",
+          "rule": {
+            "id": "60118",
+            "level": 3,
+            "description": "Windows Workstation Logon Success",
+            "groups": [
+              "windows",
+              "windows_security",
+              "authentication_success"
+            ],
+            "firedtimes": 1,
+            "mitre": {
+              "id": [
+                "T1078"
+              ],
+              "tactic": [
+                "Defense Evasion",
+                "Persistence",
+                "Privilege Escalation",
+                "Initial Access"
+              ],
+              "technique": [
+                "Valid Accounts"
+              ]
+            }
+          },
+          "agent": {
+            "id": "001",
+            "name": "win-endpoint",
+            "ip": "192.168.56.20"
+          },
+          "location": "EventChannel",
+          "decoder": "windows_eventchannel",
+          "data": {
+            "win": {
+              "system": {
+                "eventID": "4624",
+                "providerName": "Microsoft-Windows-Security-Auditing",
+                "channel": "Security",
+                "computer": "win-endpoint"
+              },
+              "eventdata": {
+                "targetUserName": "labuser",
+                "subjectUserName": "WIN-ENDPOINT$",
+                "logonType": "2",
+                "ipAddress": "127.0.0.1"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

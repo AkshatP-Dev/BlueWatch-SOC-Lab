@@ -1,0 +1,50 @@
+{
+  "id": "INC-04",
+  "title": "Account added to Administrators: net localgroup administrators svc_update /add",
+  "steps": [
+    {
+      "label": "Security 4732 member svc_update -> Administrators",
+      "sent_utc": "2026-12-05T08:32:20.383+00:00",
+      "alerts": [
+        {
+          "timestamp": "2026-12-05T08:32:20.384+0000",
+          "rule": {
+            "id": "100018",
+            "level": 12,
+            "description": "BlueWatch DET-05: account added to a local security group - identify which group during triage; Administrators/Remote Desktop Users/Backup Operators warrant immediate escalation",
+            "groups": [
+              "bluewatch",
+              "windows",
+              "account_management",
+              "bluewatch_det05",
+              "group_changed"
+            ],
+            "firedtimes": 1
+          },
+          "agent": {
+            "id": "001",
+            "name": "win-endpoint",
+            "ip": "192.168.56.20"
+          },
+          "location": "EventChannel",
+          "decoder": "windows_eventchannel",
+          "data": {
+            "win": {
+              "system": {
+                "eventID": "4732",
+                "providerName": "Microsoft-Windows-Security-Auditing",
+                "channel": "Security",
+                "computer": "win-endpoint"
+              },
+              "eventdata": {
+                "targetUserName": "Administrators",
+                "subjectUserName": "adminuser",
+                "memberSid": "S-1-5-21-1111111111-2222222222-3333333333-1001"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

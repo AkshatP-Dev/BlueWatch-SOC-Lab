@@ -1,0 +1,62 @@
+{
+  "id": "INC-05",
+  "title": "Run-key persistence: reg add HKCU\\...\\Run /v UpdateCheck",
+  "steps": [
+    {
+      "label": "Sysmon 13 SetValue Run\\UpdateCheck -> notepad.exe",
+      "sent_utc": "2026-12-05T08:32:23.386+00:00",
+      "alerts": [
+        {
+          "timestamp": "2026-12-05T08:32:23.386+0000",
+          "rule": {
+            "id": "100019",
+            "level": 10,
+            "description": "BlueWatch DET-07: new value written under a Run/RunOnce autostart registry key - possible persistence",
+            "groups": [
+              "bluewatch",
+              "windows",
+              "persistence",
+              "bluewatch_det07"
+            ],
+            "firedtimes": 1,
+            "mitre": {
+              "id": [
+                "T1547.001"
+              ],
+              "tactic": [
+                "Persistence",
+                "Privilege Escalation"
+              ],
+              "technique": [
+                "Registry Run Keys / Startup Folder"
+              ]
+            }
+          },
+          "agent": {
+            "id": "001",
+            "name": "win-endpoint",
+            "ip": "192.168.56.20"
+          },
+          "location": "EventChannel",
+          "decoder": "windows_eventchannel",
+          "data": {
+            "win": {
+              "system": {
+                "eventID": "13",
+                "providerName": "Microsoft-Windows-Sysmon",
+                "channel": "Microsoft-Windows-Sysmon/Operational",
+                "computer": "win-endpoint"
+              },
+              "eventdata": {
+                "image": "C:\\\\Windows\\\\System32\\\\reg.exe",
+                "user": "WIN-ENDPOINT\\\\labuser",
+                "targetObject": "HKU\\\\S-1-5-21-1111111111-2222222222-3333333333-1001\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\UpdateCheck",
+                "details": "C:\\\\Windows\\\\System32\\\\notepad.exe"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

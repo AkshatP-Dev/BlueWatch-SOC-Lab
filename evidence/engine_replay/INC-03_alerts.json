@@ -1,0 +1,60 @@
+{
+  "id": "INC-03",
+  "title": "Local account created: net user svc_update /add",
+  "steps": [
+    {
+      "label": "Security 4720 TargetUserName=svc_update",
+      "sent_utc": "2026-12-05T08:32:17.381+00:00",
+      "alerts": [
+        {
+          "timestamp": "2026-12-05T08:32:17.382+0000",
+          "rule": {
+            "id": "100017",
+            "level": 7,
+            "description": "BlueWatch DET-04: new local user account created",
+            "groups": [
+              "bluewatch",
+              "windows",
+              "account_management",
+              "bluewatch_det04",
+              "account_changed"
+            ],
+            "firedtimes": 1,
+            "mitre": {
+              "id": [
+                "T1136.001"
+              ],
+              "tactic": [
+                "Persistence"
+              ],
+              "technique": [
+                "Local Account"
+              ]
+            }
+          },
+          "agent": {
+            "id": "001",
+            "name": "win-endpoint",
+            "ip": "192.168.56.20"
+          },
+          "location": "EventChannel",
+          "decoder": "windows_eventchannel",
+          "data": {
+            "win": {
+              "system": {
+                "eventID": "4720",
+                "providerName": "Microsoft-Windows-Security-Auditing",
+                "channel": "Security",
+                "computer": "win-endpoint"
+              },
+              "eventdata": {
+                "targetUserName": "svc_update",
+                "subjectUserName": "adminuser"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

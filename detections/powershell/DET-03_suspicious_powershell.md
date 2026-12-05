@@ -25,6 +25,11 @@ One alert at level 10, rule ID `100012`, per matching process launch. Fields to 
 > 4.14.11 (its decoder produces it and its own Sysmon rules use it). See [RESULTS.md](../../RESULTS.md)
 > for the `-NoProfile` fix and the open `-File C:\x.ps1` oddity.
 
+> **Known issue (engine replay, 2026-12-05):** when the parent process is `powershell.exe` — as in
+> INC-02, where the command is typed in a PowerShell window — Wazuh's stock rule 92057 (level 12)
+> claims an `-EncodedCommand` launch first and `100012` does not fire. With parent `cmd.exe` or
+> `explorer.exe` it fires. Not fixed; see defect 9 in [RESULTS.md](../../RESULTS.md).
+
 ## Investigation steps
 1. Decode the `-EncodedCommand` payload (it's base64 — `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String("..."))` in PowerShell, or any base64/UTF-16LE decoder) and read what it actually does.
 2. Identify the parent process (`win.eventdata.parentImage`) — a browser or Office app spawning
