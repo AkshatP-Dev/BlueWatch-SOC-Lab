@@ -168,7 +168,7 @@ _To be completed after the lab is deployed and the incidents are actually run �
 
 ## A note on how this was built
 
-The detection rules, scripts, and documentation in this repository were drafted with AI
+The detection rules, scripts, and documentation in this repository were drafted by hand with some AI
 assistance — research, XML/Python authoring, documentation — and then reviewed rather than
 hand-typed line by line. Every MITRE ATT&CK ID and every Wazuh syntax or sizing claim was checked
 against primary sources during that process (citations throughout). What makes this a legitimate
