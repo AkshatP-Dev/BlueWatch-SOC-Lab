@@ -2,7 +2,7 @@
 
 > **Status:** Repository complete. All 7 detections fire as designed after fixes, observed on a real
 > Wazuh 4.14.11 manager fed with events scripted from the scenarios; the six incident reports in
-> [reports/](reports/) are built from those alerts. The lab owner ran the six scenarios on the VM lab
+> [reports/](reports/) are built from those alerts. Akshat ran the six scenarios on the VM lab
 > and Reported the same alerts, but no VM export is stored in the repo — see [RESULTS.md](RESULTS.md)
 > for exactly what is evidenced and what is Reported.
 
@@ -190,10 +190,9 @@ The detection rules, scripts, and documentation in this repository were drafted 
 assistance — research, XML/Python authoring, documentation — and then reviewed and tested. Every
 MITRE ATT&CK ID and every Wazuh syntax or sizing claim was checked against primary sources during
 that process (citations throughout). What makes this a legitimate
-portfolio piece is that the pipeline was **designed** by the lab owner, who can account for why
+portfolio piece is that the pipeline was **designed** by Akshat, who can account for why
 every rule, field, and workflow step is there — not generated end to end and taken on faith.
-The recorded alerts come from an engine run against a real Wazuh manager; the VM run is the lab
-owner's Reported result and is not evidenced in the repo. See the status banner at the top of this file and
+The recorded alerts come from an engine run against a real Wazuh manager; the VM run is Akshat's Reported result and is not evidenced in the repo. See the status banner at the top of this file and
 [RESULTS.md](RESULTS.md), which records what is evidenced and what is only reported.
 
 ## Security & scope

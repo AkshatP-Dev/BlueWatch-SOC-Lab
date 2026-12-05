@@ -8,9 +8,9 @@
 - **DET-03 (`100012`, level 10)** fired on the encoded launch.
 - **DET-06 (`100016`, level 9)** fired on the third distinct recon command, `net localgroup administrators`, 8 s after the launch.
 
-**VM run (Reported):** the lab owner ran this scenario on the VM lab; DET-03 (`100012`) fired on the encoded launch and DET-06 (`100016`) on the third recon command, as in the engine run.
+**VM run (Reported):** Akshat ran this scenario on the VM lab; DET-03 (`100012`) fired on the encoded launch and DET-06 (`100016`) on the third recon command, as in the engine run.
 
-**Evidence basis:** the alerts, timestamps and raw records below were observed in an engine run on 2026-12-05: a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The VM run above is Reported by the lab owner; no export, log or screenshot from it is included here. Raw alert records: `evidence/engine_replay/INC-02_alerts.json`.
+**Evidence basis:** the alerts, timestamps and raw records below were observed in an engine run on 2026-12-05: a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded, fed with events scripted from the scenario steps. The VM run above is Reported by Akshat; no export, log or screenshot from it is included here. Raw alert records: `evidence/engine_replay/INC-02_alerts.json`.
 
 
 ## Detection
@@ -39,7 +39,7 @@ WIN-ENDPOINT\labuser
 - `evidence/engine_replay/scenario_run_transcript.txt` — console output of the run
 - `evidence/engine_replay/regression_after_fixes.txt` — DET-03 with different parent processes and `-File`, and the DET-06 threshold cases, after the fixes
 - `evidence/engine_replay/det03_parent_process_ab.txt` — the same encoded command with three different parent processes, observed before the fixes
-- Not included: alert exports and logs from the lab owner's VM run (no screenshots were taken)
+- Not included: alert exports and logs from Akshat's VM run (no screenshots were taken)
 
 
 ## Investigation

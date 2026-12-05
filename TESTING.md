@@ -71,5 +71,4 @@ telemetry — especially useful for the two rules flagged in
 ## What this repository does not do
 
 No fabricated screenshots, alerts, logs, or incident results appear anywhere in this repository.
-Every place a real result would go instead says `REQUIRES LOCAL VERIFICATION` until the lab owner
-actually produces it — see [RESULTS.md](RESULTS.md) for the live tracker.
+Every place a real result would go instead says `REQUIRES LOCAL VERIFICATION` until Akshat actually produces it — see [RESULTS.md](RESULTS.md) for the live tracker.

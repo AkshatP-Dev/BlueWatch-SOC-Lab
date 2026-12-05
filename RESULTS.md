@@ -1,14 +1,14 @@
 # Results
 
-**Status: engine-verified; VM run Reported by the lab owner, not yet evidenced in this repo.**
+**Status: engine-verified; VM run Reported by Akshat, not yet evidenced in this repo.**
 On 2026-12-05 all seven detections, and then each of the six scenarios, were run against a real
 Wazuh 4.14.11 manager: events scripted from the scenario steps went in, and the alerts the manager
-wrote were read back (details in [Verification environment](#verification-environment)). The lab
-owner then ran the six scenarios (INC-01 to INC-05, FP-01) on their own VM lab and **Reported that
-every scenario produced the same alerts as the engine run**; no change to the rules was needed. That
-is the lab owner's statement. No alert export, log or timestamp from the VM run is stored in
-this repo (and no screenshots were taken), so every alert, timestamp and raw record below is from
-the engine run. The six incident reports in [reports/](reports/) are built from that data.
+wrote were read back (details in [Verification environment](#verification-environment)). Akshat then
+ran the six scenarios (INC-01 to INC-05, FP-01) on the VM lab and **Reported that every scenario
+produced the same alerts as the engine run**; no change to the rules was needed. That is Akshat's
+statement. No alert export, log or timestamp from the VM run is stored in this repo (and no
+screenshots were taken), so every alert, timestamp and raw record below is from the engine run. The
+six incident reports in [reports/](reports/) are built from that data.
 
 Headline numbers: **as committed, the rule set does not load at all** (DET-02's `frequency="1"`
 stops `wazuh-analysisd` from starting), so nothing alerts. With that file held out, DET-04, DET-05
@@ -50,7 +50,7 @@ which result is which.
 | Alerts read from | `/var/ossec/logs/alerts/alerts.json` (what the manager actually produced) |
 | Date | 2026-12-05 |
 | Per-scenario run | One clean pass per scenario (INC-01 to FP-01) with the steps from `scenarios/*/README.md`, run after the fixes, event timestamps set to the run time, and a `powershell.exe` parent process for the INC-02 commands. Raw alerts: `evidence/engine_replay/<ID>_alerts.json`; console output: `evidence/engine_replay/scenario_run_transcript.txt` |
-| VM run | Run by the lab owner on their VM lab (Wazuh server, Windows endpoint with Sysmon). Reported: the same alerts as the engine run for all six scenarios, no rule changes needed. Not evidenced here: no VM exports or logs are in the repo |
+| VM run | Run by Akshat on the VM lab (Wazuh server, Windows endpoint with Sysmon). Reported: the same alerts as the engine run for all six scenarios, no rule changes needed. Not evidenced here: no VM exports or logs are in the repo |
 | Regression after the fixes | The final rule files, re-run end to end: DET-01 to DET-07 and FP-01 (61 cases) plus DET-06 threshold, ordering, `net` command and window-expiry cases (9). All as expected. Output: `evidence/engine_replay/regression_after_fixes.txt` |
 
 **What this proves:** rule XML loads, the field names exist, the rules fire (or don't) on the
@@ -74,7 +74,7 @@ is the Reported VM run (see the VM run row above); no VM export is stored here.
 
 ## Incident outcomes
 
-"VM run (Reported)" is the lab owner's statement that the scenario produced the same alerts on their VM lab. The
+"VM run (Reported)" is Akshat's statement that the scenario produced the same alerts on their VM lab. The
 "Alerts observed" column is from the engine run: a real Wazuh 4.14.11 manager fed events scripted
 from the scenario steps. Classification and severity are the result of triaging those alerts with
 the discriminators in [INVESTIGATION_PLAYBOOK.md](INVESTIGATION_PLAYBOOK.md) and the severities in
