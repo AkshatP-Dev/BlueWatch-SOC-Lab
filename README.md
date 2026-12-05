@@ -2,8 +2,8 @@
 
 > **Status:** Repository complete. All 7 detections fire as designed after fixes, observed on a real
 > Wazuh 4.14.11 manager fed with events scripted from the scenarios; the six incident reports in
-> [reports/](reports/) are built from those alerts. The lab owner ran the six scenarios on the VM lab
-> and Reported the same alerts, but no VM export is stored in the repo — see [RESULTS.md](RESULTS.md)
+> [reports/](reports/) are built from those alerts. Ran the six scenarios on the VM lab
+> and Reported the same alerts, see [RESULTS.md](RESULTS.md)
 > for exactly what is evidenced and what is Reported.
 
 ## Objective
