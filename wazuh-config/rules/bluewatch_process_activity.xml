@@ -1,57 +1,52 @@
 <!--
   BlueWatch custom rules — process activity / discovery (DET-06)
 
-  Three "building block" rules, each matching ONE discovery-flavored
-  command, all tagged into a shared group (bluewatch_recon_cmd). A fourth,
-  correlation rule fires when 3+ of those building blocks match — from
-  ANY combination of the three commands, not three of the same one —
-  within 30 seconds. if_matched_group is the group-based counterpart to
-  if_matched_sid used in bluewatch_auth.xml.
+  One "building block" rule (100013) matches any single discovery-flavoured
+  command: whoami, net user / net localgroup, systeminfo, ipconfig. A
+  correlation rule (100016) fires on the 3rd building-block event inside 30
+  seconds whose command line differs from the earlier ones. Three of the
+  same command never fires it; any mix of different commands does.
 
   Field names: win.eventdata.commandLine is confirmed (see
   bluewatch_powershell.xml).
 
-  KNOWN ISSUES (replayed against Wazuh 4.14.11, see RESULTS.md, DET-06):
-    1. 100016 fires at 2 matching events, not 3: two "whoami" 1.5 s apart
-       were enough. frequency="3" with if_matched_group counts one fewer
-       than if_matched_sid does.
-    2. 100014 (net user / net localgroup) never fires: Wazuh's own rule
-       92031 ("Discovery activity executed", matches net.exe) claims those
-       events first, so net commands do not count towards DET-06.
-  Untested ideas: <if_sid>92031, 61603</if_sid> on 100014 and
-  frequency="4" on 100016.
+  Design notes from testing on Wazuh 4.14.11 (RESULTS.md, DET-06):
+    1. The rule used to be three building blocks (100013-100015) correlated
+       with if_matched_group. Wazuh ignores "frequency" for if_matched_group:
+       it fired on every 2nd event whatever frequency was set (3, 5, 6, 8).
+       if_matched_sid honours it, but takes one rule ID only (a list is
+       rejected and the rule dropped), so the three building blocks were merged
+       into 100013. IDs 100014 and 100015 are retired.
+    2. different_field on win.eventdata.commandLine stops repeats of one
+       command from counting. It is order dependent: the event that completes
+       the count must differ from the earlier ones (whoami, whoami,
+       systeminfo fires; whoami, systeminfo, whoami does not).
+    3. The long if_sid list is for the same reason as in
+       bluewatch_powershell.xml: Wazuh's stock rules 92031-92039 claim
+       "net.exe" events (92033 when the parent is powershell.exe), so before
+       this change net commands never counted. Listing 61603 plus every rule
+       in 0800-sysmon_id_1.xml (92000-92081) makes 100013 a child of
+       whichever one matched. if_sid and if_group cannot be combined. When a
+       stock rule also matched, the level-3 100013 alert replaces it.
 
-  Custom rule IDs: 100013-100015 (building blocks), 100016 (DET-06 itself).
+  Custom rule IDs: 100013 (building block), 100016 (DET-06 itself).
 -->
 <group name="bluewatch,windows,process_activity,">
 
   <rule id="100013" level="3">
-    <if_group>sysmon_event1</if_group>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)(^|\\|\s)whoami(\.exe)?(\s|$)</field>
-    <description>BlueWatch: whoami executed (building block for DET-06 - not independently actionable)</description>
+    <if_sid>61603, 92000, 92001, 92002, 92003, 92004, 92005, 92006, 92007, 92008, 92009, 92010, 92011, 92012, 92013, 92014, 92015, 92016, 92017, 92018, 92019, 92020, 92021, 92022, 92023, 92024, 92025, 92026, 92027, 92028, 92029, 92030, 92031, 92032, 92033, 92034, 92035, 92036, 92037, 92038, 92039, 92040, 92041, 92042, 92043, 92044, 92045, 92046, 92047, 92048, 92049, 92050, 92051, 92052, 92053, 92054, 92055, 92056, 92057, 92058, 92059, 92060, 92061, 92062, 92063, 92064, 92065, 92066, 92067, 92068, 92069, 92070, 92071, 92072, 92073, 92074, 92075, 92076, 92077, 92078, 92079, 92080, 92081</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)((^|\\|\s)whoami(\.exe)?(\s|$)|\bnet(\.exe)?\s+(user|localgroup)\b|\b(systeminfo|ipconfig)(\.exe)?\b)</field>
+    <description>BlueWatch: recon command executed (building block for DET-06 - not independently actionable)</description>
     <group>bluewatch_recon_cmd,</group>
   </rule>
 
-  <rule id="100014" level="3">
-    <if_group>sysmon_event1</if_group>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)\bnet(\.exe)?\s+(user|localgroup)\b</field>
-    <description>BlueWatch: net user/localgroup executed (building block for DET-06 - not independently actionable)</description>
-    <group>bluewatch_recon_cmd,</group>
-  </rule>
-
-  <rule id="100015" level="3">
-    <if_group>sysmon_event1</if_group>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)\b(systeminfo|ipconfig)(\.exe)?\b</field>
-    <description>BlueWatch: systeminfo/ipconfig executed (building block for DET-06 - not independently actionable)</description>
-    <group>bluewatch_recon_cmd,</group>
-  </rule>
-
-  <!-- DET-06: 3 or more distinct recon-flavored commands within 30
+  <!-- DET-06: 3 or more different recon-flavoured commands within 30
        seconds. Deliberately NOT alerting on any single command above —
        each one alone is completely ordinary admin activity; see
        DETECTIONS.md for why this has to be a correlation rule. -->
   <rule id="100016" level="9" frequency="3" timeframe="30">
-    <if_matched_group>bluewatch_recon_cmd</if_matched_group>
+    <if_matched_sid>100013</if_matched_sid>
+    <different_field>win.eventdata.commandLine</different_field>
     <description>BlueWatch DET-06: rapid sequence of discovery commands - possible post-compromise reconnaissance</description>
     <mitre>
       <id>T1082</id>

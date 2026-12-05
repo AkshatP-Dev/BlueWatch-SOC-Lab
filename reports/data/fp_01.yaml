@@ -1,4 +1,4 @@
-# Generated from engine-replay data - see evidence/engine_replay/
+# Generated from the alerts observed in the engine run - see evidence/engine_replay/
 incident_id: FP-01
 title: 'Legitimate password retry at the console (false positive)'
 detection_rule_ids:
@@ -8,21 +8,21 @@ severity: Low
 affected_host: 'win-endpoint (Wazuh agent 001, 192.168.56.20)'
 affected_user: 'labuser'
 classification: False Positive
-alert_timestamp: '2026-12-05 08:32:26 UTC (60122); 2026-12-05 08:32:36 UTC (60118)'
+alert_timestamp: '2026-12-05 09:18:17 UTC (60122); 2026-12-05 09:18:27 UTC (60118)'
 summary: |
   **Severity:** Low · **Classification:** False Positive (benign)
 
   Two failed Windows logons (event 4625) for `labuser` 5 s apart were followed by a successful logon (event 4624), all logon type 2 (interactive) from `127.0.0.1`. **No BlueWatch rule fired**: DET-01 and DET-02 only read the Linux `auth.log`. Only Wazuh's own low-level rules alerted (60122 at level 5 twice, 60118 at level 3).
 
-  **Evidence basis:** this report was generated from an *engine replay* run on 2026-12-05: synthetic events were sent to a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with the repository's rules loaded, and the alerts below are what that manager wrote. The VM scenario was **not executed**, so there are no screenshots, Event Viewer entries or raw VM logs. Raw alert records: `evidence/engine_replay/FP-01_alerts.json`.
+  **Evidence basis:** the alerts below were observed on 2026-12-05 on a real Wazuh 4.14.11 manager (`wazuh-analysisd`) with this repository's rules loaded. The input events were scripted from the scenario steps and sent to that manager, not collected from a running VM, so the VM scenario itself was **not executed** and there are no screenshots, Event Viewer entries or raw VM logs. Raw alert records: `evidence/engine_replay/FP-01_alerts.json`.
 timeline: |
-  | Time (UTC, manager clock) | Replayed event | Alert raised |
+  | Time (UTC, manager clock) | Event sent | Alert observed |
   |---|---|---|
-  | 08:32:26 | Security 4625 #1 (labuser, type 2, 127.0.0.1) | `60122` level 5 — Logon Failure - Unknown user or bad password |
-  | 08:32:31 | Security 4625 #2 (labuser, type 2, 127.0.0.1) | `60122` level 5 — Logon Failure - Unknown user or bad password |
-  | 08:32:36 | Security 4624 (labuser, type 2, 127.0.0.1) | `60118` level 3 — Windows Workstation Logon Success |
+  | 09:18:17 | Security 4625 #1 (labuser, type 2, 127.0.0.1) | `60122` level 5 — Logon Failure - Unknown user or bad password |
+  | 09:18:22 | Security 4625 #2 (labuser, type 2, 127.0.0.1) | `60122` level 5 — Logon Failure - Unknown user or bad password |
+  | 09:18:27 | Security 4624 (labuser, type 2, 127.0.0.1) | `60118` level 3 — Windows Workstation Logon Success |
 evidence: |
-  - `evidence/engine_replay/FP-01_alerts.json` — alerts captured from the replay, one object per step
+  - `evidence/engine_replay/FP-01_alerts.json` — alerts observed in the run, one object per step
   - `evidence/engine_replay/scenario_run_transcript.txt` — console output of the run
   - Not available: screenshots, Windows Event Viewer entries and raw VM logs (VM scenario not run)
 investigation: |
@@ -35,7 +35,7 @@ investigation: |
   | Velocity | 2 failures, 5 s apart | Retry, not guessing |
   | Outcome | Success on the next attempt, same account | Forgotten or mistyped password |
 
-  The failure events carry status `0xc000006d` / sub-status `0xc000006a` (wrong password for an existing account) — a typo, not a username sweep. The events were written to match the scenario, so this triage applies the playbook to scripted data and is not a blind assessment. Account history and post-login behaviour are not observable in a replay.
+  The failure events carry status `0xc000006d` / sub-status `0xc000006a` (wrong password for an existing account) — a typo, not a username sweep. The events were written to match the scenario, so this triage applies the playbook to events scripted to match, and is not a blind assessment. Account history and post-login behaviour were not observed (no VM was run).
 attack_mapping: |
   None, deliberately — legitimate activity is not forced into ATT&CK ([MITRE_MAPPING.md](../MITRE_MAPPING.md)). The manager tagged stock rule 60122 with `T1531` and 60118 with `T1078`; those are generic tags on stock rules, not an assessment of this activity.
 impact: |

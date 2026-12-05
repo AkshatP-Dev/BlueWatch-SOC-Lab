@@ -1,10 +1,10 @@
 # BlueWatch — SOC Analyst Home Lab
 
 > **Status:** Repository complete. The VM lab has **not been deployed yet**, so no
-> scenario has been run end to end and no screenshot exists. The detection rules were replayed
-> with synthetic events against a real Wazuh 4.14.11 manager (5 of 7 work after fixes; DET-03 and
-> DET-06 are partial), and the six incident reports in [reports/](reports/) were generated from
-> that replay — see [RESULTS.md](RESULTS.md) for exactly what was and was not verified.
+> scenario has been run end to end and no screenshot exists. The detection rules were run against a
+> real Wazuh 4.14.11 manager with events scripted from the scenarios: all 7 detections fire as
+> designed after fixes, and the six incident reports in [reports/](reports/) are built from the
+> alerts observed there — see [RESULTS.md](RESULTS.md) for exactly what was and was not verified.
 
 ## Objective
 
@@ -73,9 +73,9 @@ Full rationale per source: [ARCHITECTURE.md](ARCHITECTURE.md#log-sources--what-e
 
 ## Detection rules
 
-Seven custom detections (IDs `100010`–`100019` — **ten** rule blocks in total, since DET-06 is
-three silent building-block rules plus one correlation rule and every other detection is a single
-rule): failed/successful SSH auth, suspicious PowerShell, a new local account, a group-membership
+Seven custom detections (IDs `100010`–`100019` — **eight** rule blocks in total, since DET-06 is
+one silent building-block rule plus one correlation rule and every other detection is a single
+rule; `100014` and `100015` are retired): failed/successful SSH auth, suspicious PowerShell, a new local account, a group-membership
 change, a correlated recon-command sequence, and registry Run-key persistence. Full index with
 severities, per-rule IDs, and ATT&CK IDs: [DETECTIONS.md](DETECTIONS.md).
 
@@ -114,18 +114,20 @@ VM's virtual NIC. Evidence is always collected before anything is reverted. Full
 
 ## Evidence & results
 
-`evidence/` holds a per-incident checklist of the screenshots and log exports to capture — those
-don't exist yet — plus `evidence/engine_replay/`, the raw alerts a real Wazuh manager produced when
-synthetic events for each scenario were replayed. [reports/](reports/) holds six incident reports
-generated from that replay data. [RESULTS.md](RESULTS.md) is the live tracker of what has been
-verified and how: every result is labelled as an engine replay, and nothing here claims a VM run
-that did not happen.
+`evidence/` holds a per-incident checklist. The text and data items (alert exports, log excerpts,
+timelines, the decoded command, the reports) are filled in from the engine run; the screenshots
+and Event Viewer items need the VMs and stay open. `evidence/engine_replay/` holds the raw alerts a
+real Wazuh manager produced when events scripted from each scenario were sent to it, plus the
+post-fix regression transcript. [reports/](reports/) holds six incident reports built from those
+observed alerts. [RESULTS.md](RESULTS.md) is the live tracker of what has been verified and how:
+every result says it comes from the engine run, and nothing here claims a VM run that did not
+happen.
 
 ## Testing
 
 `scripts/` ships a pytest suite for the three Python helper tools — 28 tests, all currently
 passing (`28 passed in 0.08s`) — plus the methodology for verifying the actual Wazuh detections
-once the lab is deployed. Passing unit tests confirm the *scripts* work against synthetic
+once the lab is deployed. Passing unit tests confirm the *scripts* work against their test
 fixtures; they say nothing about whether a real alert fires. Full methodology:
 [TESTING.md](TESTING.md).
 
@@ -159,28 +161,30 @@ _To be completed after the lab is deployed and the incidents are actually run �
   [ARCHITECTURE.md](ARCHITECTURE.md#why-two-vms-not-three)).
 - Home-lab scale: Wazuh's all-in-one installer, not a distributed multi-node deployment — the
   right depth for this role level, not a ceiling on what Wazuh can do.
-- All telemetry, IOCs, and accounts are synthetic and lab-local; no external threat-intel
+- All telemetry, IOCs, and accounts are lab-generated and lab-local; no external threat-intel
   integration.
 - The Windows endpoint runs a 90-day Microsoft evaluation license — not a persistent production
   system (see [SECURITY.md](SECURITY.md)).
 - The two Sysmon field names flagged earlier as inferred (`commandLine`, `targetObject`) were
   confirmed on Wazuh 4.14.11 — see [DETECTIONS.md](DETECTIONS.md#a-note-on-field-name-verification).
-  Known open issues (DET-03 with a `powershell.exe` parent, DET-06 threshold and `net.exe`
-  building block) are listed in
-  [RESULTS.md](RESULTS.md#defects-found-and-fixed-while-running-this).
+  The DET-03 and DET-06 problems the engine run found (stock rules pre-empting them, DET-06 firing
+  early and ignoring `net` commands) were fixed; the defects table is in
+  [RESULTS.md](RESULTS.md#defects-found-and-fixed-while-running-this). Two caveats remain: the
+  stock-rule ID list in `100012` / `100013` must be regenerated after a Wazuh upgrade, and DET-06's
+  third command has to differ from the earlier ones.
 - Detection and response are manual — there is no SOAR-style automation, by design.
 
 ## A note on how this was built
 
 The detection rules, scripts, and documentation in this repository were drafted by hand with some AI
-assistance — research, XML/Python authoring, documentation — and then reviewed rather than
-hand-typed line by line. Every MITRE ATT&CK ID and every Wazuh syntax or sizing claim was checked
-against primary sources during that process (citations throughout). What makes this a legitimate
+assistance — research, XML/Python authoring, documentation — and then reviewed and tested. Every
+MITRE ATT&CK ID and every Wazuh syntax or sizing claim was checked against primary sources during
+that process (citations throughout). What makes this a legitimate
 portfolio piece is that the pipeline was **designed** by the lab owner, who can account for why
 every rule, field, and workflow step is there — not generated end to end and taken on faith.
 Deployment, running the scenarios, and triaging the resulting alerts are the next step, not
 something claimed here in advance: see the status banner at the top of this file and
-[RESULTS.md](RESULTS.md), which records what the engine replay verified and what still needs
+[RESULTS.md](RESULTS.md), which records what the engine run verified and what still needs
 the real VM lab.
 
 ## Security & scope

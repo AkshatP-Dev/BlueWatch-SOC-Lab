@@ -2,8 +2,8 @@
 
 Generated incident reports, one per scenario, plus real aggregate counts.
 
-> **What these are built from:** an *engine replay* — synthetic events for each scenario sent to a
-> real Wazuh 4.14.11 manager on 2026-12-05 — not from executed VM scenarios. Each report says so in
+> **What these are built from:** alerts observed on a real Wazuh 4.14.11 manager on 2026-12-05, fed
+> with events scripted from each scenario's steps — not from executed VM scenarios. Each report says so in
 > its summary and names its raw alerts under [../evidence/engine_replay/](../evidence/engine_replay/).
 > After the real lab run, replace the files in `data/` with data from what was actually observed
 > and regenerate (commands below).
@@ -30,8 +30,9 @@ reports/
 | [FP-01](FP-01.md) | Legitimate password retry | Low | False Positive |
 
 The events were scripted to match each scenario, so the classifications reflect the scenario
-design as much as an independent verdict. [INC-02](INC-02.md) records a real failure: BlueWatch
-DET-03 did not fire for the scenario's launch context.
+design as much as an independent verdict. [INC-02](INC-02.md) is the report where the first run
+failed (DET-03 pre-empted by a stock rule, DET-06 firing early); it was fixed and this report is
+from the run on the fixed rules.
 
 ## Generating a report
 

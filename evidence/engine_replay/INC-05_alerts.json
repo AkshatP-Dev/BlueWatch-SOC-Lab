@@ -4,10 +4,10 @@
   "steps": [
     {
       "label": "Sysmon 13 SetValue Run\\UpdateCheck -> notepad.exe",
-      "sent_utc": "2026-12-05T08:32:23.386+00:00",
+      "sent_utc": "2026-12-05T09:18:14.036+00:00",
       "alerts": [
         {
-          "timestamp": "2026-12-05T08:32:23.386+0000",
+          "timestamp": "2026-12-05T09:18:14.037+0000",
           "rule": {
             "id": "100019",
             "level": 10,
@@ -18,7 +18,7 @@
               "persistence",
               "bluewatch_det07"
             ],
-            "firedtimes": 1,
+            "firedtimes": 4,
             "mitre": {
               "id": [
                 "T1547.001"

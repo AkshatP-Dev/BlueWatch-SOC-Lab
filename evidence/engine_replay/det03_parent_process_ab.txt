@@ -1,5 +1,7 @@
 # DET-03 (rule 100012) vs. the parent process of the same encoded PowerShell command.
-# Engine replay on 2026-12-05, Wazuh 4.14.11, repo rules loaded. Synthetic events; 2 runs per parent.
+# Observed BEFORE the DET-03 fix (rule 100012 without the stock-rule if_sid list), 2026-12-05, Wazuh 4.14.11; 2 runs per parent.
+# The events were scripted and sent to a real manager. After the fix the same command fires 100012 with all three parents:
+# see regression_after_fixes.txt (section 'DET-03 (parent process and -File cases)').
 # Command line (identical every time):
 #   powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADMA
 

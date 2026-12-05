@@ -5,14 +5,22 @@
 | **Detection ID** | DET-06 |
 | **Name** | Suspicious Recon Command Sequence |
 | **Data source** | Sysmon Event ID 1 (process creation) on win-endpoint |
-| **Wazuh rule ID** | `100016`, correlating building-block rules `100013`–`100015` ([wazuh-config/rules/bluewatch_process_activity.xml](../../wazuh-config/rules/bluewatch_process_activity.xml)) |
-| **Trigger condition** | 3 or more of `whoami`, `net user`/`net localgroup`, `systeminfo`/`ipconfig` executed within 30 seconds — any combination, not three of the same command |
+| **Wazuh rule ID** | `100016`, correlating building-block rule `100013` ([wazuh-config/rules/bluewatch_process_activity.xml](../../wazuh-config/rules/bluewatch_process_activity.xml)) |
+| **Trigger condition** | Three of `whoami`, `net user` / `net localgroup`, `systeminfo` / `ipconfig` executed within 30 seconds, with the command line of the third differing from the earlier ones — three of the same command do not fire |
 | **Severity** | Medium (level 9) |
 | **ATT&CK mapping** | [T1082](https://attack.mitre.org/techniques/T1082/) — System Information Discovery, [T1087.001](https://attack.mitre.org/techniques/T1087/001/) — Account Discovery: Local Account |
 
-> **Known issues (replayed against Wazuh 4.14.11, open):** the rule fires at 2 matching commands
-> rather than 3, and `net user` / `net localgroup` never count because Wazuh's stock rule 92031
-> claims them before building block `100014`. Details and untested fixes: [RESULTS.md](../../RESULTS.md).
+> **Observed on Wazuh 4.14.11 (2026-12-05):** the first version fired at 2 matching commands rather
+> than 3 (`if_matched_group` ignores `frequency` in this version), and `net user` / `net localgroup`
+> never counted because Wazuh's stock rule 92031 (92033 under a `powershell.exe` parent) claimed them
+> first. Now one building-block rule (`100013`) is a child of every stock Sysmon event-1 rule, and
+> `100016` correlates it with `if_matched_sid`, `frequency="3"`, `timeframe="30"` and `different_field`
+> on the command line. Observed cases: two commands, no alert; `whoami`, `net user`, `systeminfo`
+> alerts on the third; `net user`, `net localgroup administrators`, `systeminfo` alerts on the third;
+> `whoami` three times, no alert; the same three commands 16 s apart, no alert. **Limitation:** the
+> third command has to differ from the earlier ones, so `whoami`, `whoami`, `systeminfo` alerts but
+> `whoami`, `systeminfo`, `whoami` does not. IDs `100014` and `100015` are retired. Details:
+> [RESULTS.md](../../RESULTS.md) (defect 5) and `evidence/engine_replay/regression_after_fixes.txt`.
 
 ## Why it matters
 Each command alone is completely ordinary admin activity — that's exactly why this can't be a
@@ -22,9 +30,9 @@ the one detection in the lab that only exists because it's a correlation rule; w
 independent single-event alerts it would be almost pure noise.
 
 ## Expected alert
-The three building-block rules (`100013`–`100015`, level 3 each — intentionally too low to page
-anyone on their own) fire silently in the background; rule `100016` (level 9) is the one that
-actually surfaces once three of them land inside the window.
+The building-block rule (`100013`, level 3 — intentionally too low to page anyone on their own)
+fires on each recon command; rule `100016` (level 9) is the one that actually surfaces on the third
+matching command inside the window.
 
 ## Investigation steps
 1. Pull the full list of commands and their exact order from the matching window.

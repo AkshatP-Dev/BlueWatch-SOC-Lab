@@ -4,10 +4,10 @@
   "steps": [
     {
       "label": "Security 4625 #1 (labuser, type 2, 127.0.0.1)",
-      "sent_utc": "2026-12-05T08:32:26.388+00:00",
+      "sent_utc": "2026-12-05T09:18:17.039+00:00",
       "alerts": [
         {
-          "timestamp": "2026-12-05T08:32:26.388+0000",
+          "timestamp": "2026-12-05T09:18:17.039+0000",
           "rule": {
             "id": "60122",
             "level": 5,
@@ -17,7 +17,7 @@
               "windows_security",
               "authentication_failed"
             ],
-            "firedtimes": 1,
+            "firedtimes": 5,
             "mitre": {
               "id": [
                 "T1531"
@@ -60,10 +60,10 @@
     },
     {
       "label": "Security 4625 #2 (labuser, type 2, 127.0.0.1)",
-      "sent_utc": "2026-12-05T08:32:31.390+00:00",
+      "sent_utc": "2026-12-05T09:18:22.042+00:00",
       "alerts": [
         {
-          "timestamp": "2026-12-05T08:32:31.391+0000",
+          "timestamp": "2026-12-05T09:18:22.042+0000",
           "rule": {
             "id": "60122",
             "level": 5,
@@ -73,7 +73,7 @@
               "windows_security",
               "authentication_failed"
             ],
-            "firedtimes": 2,
+            "firedtimes": 6,
             "mitre": {
               "id": [
                 "T1531"
@@ -116,10 +116,10 @@
     },
     {
       "label": "Security 4624 (labuser, type 2, 127.0.0.1)",
-      "sent_utc": "2026-12-05T08:32:36.392+00:00",
+      "sent_utc": "2026-12-05T09:18:27.047+00:00",
       "alerts": [
         {
-          "timestamp": "2026-12-05T08:32:36.392+0000",
+          "timestamp": "2026-12-05T09:18:27.048+0000",
           "rule": {
             "id": "60118",
             "level": 3,
@@ -129,7 +129,7 @@
               "windows_security",
               "authentication_success"
             ],
-            "firedtimes": 1,
+            "firedtimes": 3,
             "mitre": {
               "id": [
                 "T1078"

@@ -4,10 +4,10 @@
   "steps": [
     {
       "label": "Security 4732 member svc_update -> Administrators",
-      "sent_utc": "2026-12-05T08:32:20.383+00:00",
+      "sent_utc": "2026-12-05T09:18:11.032+00:00",
       "alerts": [
         {
-          "timestamp": "2026-12-05T08:32:20.384+0000",
+          "timestamp": "2026-12-05T09:18:11.033+0000",
           "rule": {
             "id": "100018",
             "level": 12,
@@ -19,7 +19,7 @@
               "bluewatch_det05",
               "group_changed"
             ],
-            "firedtimes": 1
+            "firedtimes": 4
           },
           "agent": {
             "id": "001",

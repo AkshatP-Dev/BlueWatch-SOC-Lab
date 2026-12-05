@@ -9,13 +9,19 @@
   (RESULTS.md, 2026-12-05).
 
   Matching notes from testing: -nop(rofile)? covers both the short and the
-  full flag. Command lines containing "-File C:\x.ps1" did not match in
-  testing even with -nop -w hidden (open item in RESULTS.md).
+  full flag.
 
-  Known issue from testing (defect 9 in RESULTS.md): when the parent
-  process is powershell.exe, Wazuh's stock rule 92057 (level 12) claims an
-  -EncodedCommand launch first and this rule does not fire. With parent
-  cmd.exe or explorer.exe it fires. Not fixed; the rule logic is unchanged.
+  Why the long if_sid list: Wazuh evaluates only the first stock Sysmon
+  event-1 rule that matches an event. Two of them claimed PowerShell
+  launches before this rule was ever checked: 92057 (level 12, an
+  -EncodedCommand launch whose parent is powershell.exe) and 92028 (level 0,
+  any powershell.exe command line containing .ps1, e.g. "-File C:\x.ps1").
+  Listing 61603 (the base Sysmon event-1 rule) plus every rule in Wazuh's
+  0800-sysmon_id_1.xml (92000-92081) makes this rule a child of whichever one
+  matched, so it is always evaluated next. if_sid and if_group cannot be
+  combined: only the first is used. Re-generate the list if a Wazuh upgrade
+  adds rules to that file. Trade-off: when a stock rule also matched, this
+  level-10 alert replaces it (for example 92057, level 12).
 
   Custom rule ID: 100012.
 -->
@@ -25,7 +31,7 @@
        hidden/no-profile window — the standard living-off-the-land
        execution pattern. -->
   <rule id="100012" level="10">
-    <if_group>sysmon_event1</if_group>
+    <if_sid>61603, 92000, 92001, 92002, 92003, 92004, 92005, 92006, 92007, 92008, 92009, 92010, 92011, 92012, 92013, 92014, 92015, 92016, 92017, 92018, 92019, 92020, 92021, 92022, 92023, 92024, 92025, 92026, 92027, 92028, 92029, 92030, 92031, 92032, 92033, 92034, 92035, 92036, 92037, 92038, 92039, 92040, 92041, 92042, 92043, 92044, 92045, 92046, 92047, 92048, 92049, 92050, 92051, 92052, 92053, 92054, 92055, 92056, 92057, 92058, 92059, 92060, 92061, 92062, 92063, 92064, 92065, 92066, 92067, 92068, 92069, 92070, 92071, 92072, 92073, 92074, 92075, 92076, 92077, 92078, 92079, 92080, 92081</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\powershell(_ise)?\.exe$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)(-enc(odedcommand)?\b|-nop(rofile)?\b[^\n]*-w(indowstyle)?\s+hidden|-w(indowstyle)?\s+hidden[^\n]*-nop(rofile)?\b)</field>
     <description>BlueWatch DET-03: PowerShell launched with an encoded command or hidden window - possible living-off-the-land execution</description>

@@ -1,0 +1,7 @@
+# FP-01: logon type values read from the events behind the alerts (engine run, 2026-12-05)
+# The events were scripted to match the scenario and sent to a real Wazuh manager.
+Event ID 4625 at 09:18:17 UTC: logonType=2, ipAddress=127.0.0.1, targetUserName=labuser, status=0xc000006d, subStatus=0xc000006a
+Event ID 4625 at 09:18:22 UTC: logonType=2, ipAddress=127.0.0.1, targetUserName=labuser, status=0xc000006d, subStatus=0xc000006a
+Event ID 4624 at 09:18:27 UTC: logonType=2, ipAddress=127.0.0.1, targetUserName=labuser
+
+All three events carry logon type 2 (interactive, console). No remote logon type (3 or 10) appears.

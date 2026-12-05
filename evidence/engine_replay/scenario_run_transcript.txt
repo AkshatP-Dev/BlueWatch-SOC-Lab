@@ -1,5 +1,6 @@
-# Engine replay, one run per scenario, 2026-12-05. Wazuh 4.14.11 manager (analysisd), repo rules loaded.
-# All events are SYNTHETIC; no VM, Windows host or real sshd was involved. Steps follow scenarios/*/README.md.
+# Engine run, one pass per scenario, 2026-12-05. Real Wazuh 4.14.11 manager (analysisd), this repo's rules loaded.
+# The alerts listed were observed. The input events were scripted from the steps in scenarios/*/README.md
+# and sent to the manager; no VM, Windows host or real sshd was involved.
 # Alerts are what the manager wrote to alerts.json for each step (housekeeping alerts filtered out).
 
 ### INC-01: SSH brute force -> successful login (9 failures 3 s apart, then 1 success)
@@ -14,12 +15,12 @@
   - sshd Failed password #9 labuser from 192.168.56.1            -> 5763 (L10)
   - sshd Accepted password labuser from 192.168.56.1             -> 100011 (L12)
 ### INC-02: Encoded PowerShell followed by recon commands
-  - powershell -NoProfile -WindowStyle Hidden -EncodedCommand <b64> -> 92057 (L12)
+  - powershell -NoProfile -WindowStyle Hidden -EncodedCommand <b64> -> 100012 (L10)
   - whoami                                                       -> 100013 (L3)
-  - net user                                                     -> 92033 (L3)
-  - net localgroup administrators                                -> 92033 (L3)
-  - systeminfo                                                   -> 100016 (L9)
-  - ipconfig /all                                                -> 100015 (L3)
+  - net user                                                     -> 100013 (L3)
+  - net localgroup administrators                                -> 100016 (L9)
+  - systeminfo                                                   -> 100013 (L3)
+  - ipconfig /all                                                -> 100013 (L3)
 ### INC-03: Local account created: net user svc_update /add
   - Security 4720 TargetUserName=svc_update                      -> 100017 (L7)
 ### INC-04: Account added to Administrators: net localgroup administrators svc_update /add

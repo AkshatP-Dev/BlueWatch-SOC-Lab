@@ -11,7 +11,7 @@ rule-ID reference.
 | [DET-03](detections/powershell/DET-03_suspicious_powershell.md) | Suspicious PowerShell Execution | Sysmon EID1 | High | `100012` | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) |
 | [DET-04](detections/account_management/DET-04_account_creation.md) | New Local User Account Created | Security EID 4720 | Medium | `100017` | [T1136.001](https://attack.mitre.org/techniques/T1136/001/) |
 | [DET-05](detections/account_management/DET-05_group_membership.md) | Local Group Membership Modification | Security EID 4732 | Critical | `100018` | [T1098.007](https://attack.mitre.org/techniques/T1098/007/) |
-| [DET-06](detections/process_activity/DET-06_recon_sequence.md) | Suspicious Recon Command Sequence | Sysmon EID1 (correlated) | Medium | `100013`–`100016` | [T1082](https://attack.mitre.org/techniques/T1082/), [T1087.001](https://attack.mitre.org/techniques/T1087/001/) |
+| [DET-06](detections/process_activity/DET-06_recon_sequence.md) | Suspicious Recon Command Sequence | Sysmon EID1 (correlated) | Medium | `100013` (building block), `100016` | [T1082](https://attack.mitre.org/techniques/T1082/), [T1087.001](https://attack.mitre.org/techniques/T1087/001/) |
 | [DET-07](detections/persistence/DET-07_registry_run_key.md) | Persistence via Registry Run Key | Sysmon EID13 | High | `100019` | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) |
 
 ## Rule ID allocation
@@ -36,4 +36,4 @@ The two Sysmon fields that were originally flagged as inferred, `win.eventdata.c
 real Wazuh 4.14.11 manager: its own decoder produces both names from Sysmon event data, and both
 are used throughout Wazuh's shipped ruleset (`0800-sysmon_id_1.xml`, `0860-sysmon_id_13.xml`).
 They are confirmed for that version. Re-check after upgrading Wazuh — see [RESULTS.md](RESULTS.md)
-for everything else the replay found, including the DET-06 issues that are still open.
+for everything else the engine run found, including the DET-03 and DET-06 problems that were fixed.

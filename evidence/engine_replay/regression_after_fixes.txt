@@ -1,0 +1,158 @@
+Regression run after the DET-03 and DET-06 fixes
+================================================
+Run on 2026-12-05 against a real Wazuh 4.14.11 manager (wazuh-analysisd) with the rule files
+in wazuh-config/rules/ installed. Each line is an event that was scripted and replayed through
+the manager; the rule IDs shown are the alerts the manager wrote to alerts.json. The Windows VM
+and the Linux VM from the lab design were not involved.
+
+Part A: DET-01, DET-02, DET-03 (parent-process and -File cases), DET-04, DET-05, DET-07 and FP-01.
+Part B: DET-06 scenarios S1-S9 (threshold, net commands, ordering, window expiry).
+
+=========== PART A ===========
+
+### DET-01: 5 failures for one user from one source, 1 s apart
+PASS  failure #1 labuser from 192.168.56.141                         -> 5760(L5)
+PASS  failure #2 labuser from 192.168.56.141                         -> 5760(L5)
+PASS  failure #3 labuser from 192.168.56.141                         -> 5760(L5)
+PASS  failure #4 labuser from 192.168.56.141                         -> 5760(L5)
+PASS  failure #5 labuser from 192.168.56.141                         -> 100010(L8)
+
+### DET-01 negative: 3 failures as labuser + 3 as root from one source
+PASS  failure #1 labuser from 192.168.56.142                         -> 5760(L5)
+PASS  failure #2 labuser from 192.168.56.142                         -> 5760(L5)
+PASS  failure #3 labuser from 192.168.56.142                         -> 5760(L5)
+PASS  failure #4 root from 192.168.56.142                            -> 5760(L5)
+PASS  failure #5 root from 192.168.56.142                            -> 5760(L5)
+PASS  failure #6 root from 192.168.56.142                            -> 5760(L5)
+
+### DET-02: success after 5 failures
+PASS  failure #1 labuser from 192.168.56.143                         -> 5760(L5)
+PASS  failure #2 labuser from 192.168.56.143                         -> 5760(L5)
+PASS  failure #3 labuser from 192.168.56.143                         -> 5760(L5)
+PASS  failure #4 labuser from 192.168.56.143                         -> 5760(L5)
+PASS  failure #5 labuser from 192.168.56.143                         -> 100010(L8)
+PASS  success labuser from 192.168.56.143                            -> 100011(L12)
+
+### DET-02: INC-01 pace, 9 failures 3 s apart then success
+PASS  failure #1 labuser from 192.168.56.144                         -> 5760(L5)
+PASS  failure #2 labuser from 192.168.56.144                         -> 5760(L5)
+PASS  failure #3 labuser from 192.168.56.144                         -> 5760(L5)
+PASS  failure #4 labuser from 192.168.56.144                         -> 5760(L5)
+PASS  failure #5 labuser from 192.168.56.144                         -> 100010(L8)
+PASS  failure #6 labuser from 192.168.56.144                         -> 5760(L5)
+PASS  failure #7 labuser from 192.168.56.144                         -> 5760(L5)
+PASS  failure #8 labuser from 192.168.56.144                         -> 5760(L5)
+PASS  failure #9 labuser from 192.168.56.144                         -> 5763(L10)
+PASS  success labuser from 192.168.56.144                            -> 100011(L12)
+
+### DET-02 negatives
+PASS  success with no failures (192.168.56.145)                      -> 5715(L3)
+PASS  failure #1 labuser from 192.168.56.146                         -> 5760(L5)
+PASS  failure #2 labuser from 192.168.56.146                         -> 5760(L5)
+PASS  failure #3 labuser from 192.168.56.146                         -> 5760(L5)
+PASS  failure #4 labuser from 192.168.56.146                         -> 5760(L5)
+PASS  failure #5 labuser from 192.168.56.146                         -> 100010(L8)
+PASS  success as root (not labuser) from 192.168.56.146              -> 5715(L3)
+
+### DET-03 (parent process and -File cases)
+PASS  INC-02 enc, parent powershell                                  -> 100012(L10)
+PASS  INC-02 enc, parent cmd                                         -> 100012(L10)
+PASS  INC-02 enc, parent explorer                                    -> 100012(L10)
+PASS  -enc short form                                                -> 100012(L10)
+PASS  -EncodedCommand only                                           -> 100012(L10)
+PASS  -nop -w hidden (short flags)                                   -> 100012(L10)
+PASS  -NoProfile -WindowStyle Hidden -c Get-Date                     -> 100012(L10)
+PASS  -nop -w hidden -File C:\x.ps1, parent cmd                      -> 100012(L10)
+PASS  -nop -w hidden -File C:\x.ps1, parent ps                       -> 100012(L10)
+PASS  -enc + -File y.ps1, parent cmd                                 -> 100012(L10)
+PASS  reverse order -w hidden -nop -File                             -> 100012(L10)
+PASS  NEG -File C:\x.ps1 only                                        -> NO ALERT
+PASS  NEG -NoProfile -File only                                      -> NO ALERT
+PASS  NEG -WindowStyle Hidden -File only                             -> NO ALERT
+PASS  NEG -Command Get-Date                                          -> NO ALERT
+PASS  NEG -Command Get-Date, parent powershell                       -> 92027(L4)
+PASS  NEG notepad.exe -enc                                           -> NO ALERT
+
+### DET-04
+PASS  Security 4720 svc_update                                       -> 100017(L7)
+
+### DET-05
+PASS  Security 4732 -> Administrators                                -> 100018(L12)
+PASS  Security 4732 -> Remote Desktop Users                          -> 100018(L12)
+
+### DET-07
+PASS  Sysmon 13 HKCU Run\UpdateCheck (INC-05)                        -> 100019(L10)
+PASS  Sysmon 13 HKLM RunOnce\Evil                                    -> 100019(L10)
+PASS  NEG unrelated key Explorer\Foo                                 -> NO ALERT
+PASS  NEG the Run key itself, no value                               -> 92302(L6)
+
+### FP-01 (Windows lock-screen retry): no BlueWatch rule expected
+PASS  Security 4625 #1                                               -> 60122(L5)
+PASS  Security 4625 #2                                               -> 60122(L5)
+PASS  Security 4624                                                  -> 60118(L3)
+
+RESULT part A: 61 of 61 as expected
+
+=========== PART B (S1 S2 S3 S6 S7) ===========
+### S1: 2 distinct (whoami, net user)   (expect first DET-06 at event #none)
+   1. whoami                           -> 100013(L3)
+   2. net user                         -> 100013(L3)
+   => DET-06 fired at events: none   PASS
+
+### S2: 3 distinct (whoami, net user, systeminfo)   (expect first DET-06 at event #3)
+   1. whoami                           -> 100013(L3)
+   2. net user                         -> 100013(L3)
+   3. systeminfo                       -> 100016(L9)
+   => DET-06 fired at events: [3]   PASS
+
+### S3: 3 of the SAME command (whoami x3)   (expect first DET-06 at event #none)
+   1. whoami                           -> 100013(L3)
+   2. whoami                           -> 100013(L3)
+   3. whoami                           -> 100013(L3)
+   => DET-06 fired at events: none   PASS
+
+### S6: whoami, whoami, systeminfo (completing command differs)   (expect first DET-06 at event #3)
+   1. whoami                           -> 100013(L3)
+   2. whoami                           -> 100013(L3)
+   3. systeminfo                       -> 100016(L9)
+   => DET-06 fired at events: [3]   PASS
+
+### S7: whoami, systeminfo, whoami (completing command repeats)   (expect first DET-06 at event #none)
+   1. whoami                           -> 100013(L3)
+   2. systeminfo                       -> 100013(L3)
+   3. whoami                           -> 100013(L3)
+   => DET-06 fired at events: none   PASS
+
+RESULT: 5 of 5 as expected
+
+=========== PART B (S4 S5 S8 S9) ===========
+### S4: INC-02 step 2, parent powershell   (expect first DET-06 at event #3)
+   1. whoami                           -> 100013(L3)
+   2. net user                         -> 100013(L3)
+   3. net localgroup administrators    -> 100016(L9)
+   4. systeminfo                       -> 100013(L3)
+   5. ipconfig /all                    -> 100013(L3)
+   => DET-06 fired at events: [3]   PASS
+
+### S5: net only: net user, net localgroup administrators, systeminfo (parent cmd)   (expect first DET-06 at event #3)
+   1. net user                         -> 100013(L3)
+   2. net localgroup administrators    -> 100013(L3)
+   3. systeminfo                       -> 100016(L9)
+   => DET-06 fired at events: [3]   PASS
+
+### S8: whoami, net user, systeminfo, then 3 more distinct   (expect first DET-06 at event #3)
+   1. whoami                           -> 100013(L3)
+   2. net user                         -> 100013(L3)
+   3. systeminfo                       -> 100016(L9)
+   4. ipconfig /all                    -> 100013(L3)
+   5. net localgroup administrators    -> 100013(L3)
+   6. whoami                           -> 100016(L9)
+   => DET-06 fired at events: [3, 6]   PASS
+
+### S9: whoami, net user, systeminfo 16 s apart (32 s > 30 s window)   (expect first DET-06 at event #none)
+   1. whoami                           -> 100013(L3)
+   2. net user                         -> 100013(L3)
+   3. systeminfo                       -> 100013(L3)
+   => DET-06 fired at events: none   PASS
+
+RESULT: 4 of 4 as expected

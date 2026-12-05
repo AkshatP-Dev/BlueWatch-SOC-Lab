@@ -17,18 +17,25 @@ heuristic: legitimate scripts and admin tooling occasionally use `-EncodedComman
 escaping, but the combination with a hidden window is a much rarer, more deliberate pattern.
 
 ## Expected alert
-One alert at level 10, rule ID `100012`, per matching process launch. Fields to expect:
+One alert at level 10, rule ID `100012`, per matching process launch. When a stock Wazuh rule would
+also have matched (for example 92057, level 12, for an encoded command launched from a PowerShell
+window), the `100012` alert is the one written. Fields to expect:
 `agent.name: win-endpoint`, `win.eventdata.image` ending in `powershell.exe`,
 `win.eventdata.commandLine` containing the encoded/hidden flags.
 
 > **Field-name note:** `win.eventdata.commandLine` was confirmed on 2026-12-05 against Wazuh
 > 4.14.11 (its decoder produces it and its own Sysmon rules use it). See [RESULTS.md](../../RESULTS.md)
-> for the `-NoProfile` fix and the open `-File C:\x.ps1` oddity.
+> for the `-NoProfile` fix and the `-File C:\x.ps1` fix.
 
-> **Known issue (engine replay, 2026-12-05):** when the parent process is `powershell.exe` — as in
-> INC-02, where the command is typed in a PowerShell window — Wazuh's stock rule 92057 (level 12)
-> claims an `-EncodedCommand` launch first and `100012` does not fire. With parent `cmd.exe` or
-> `explorer.exe` it fires. Not fixed; see defect 9 in [RESULTS.md](../../RESULTS.md).
+> **Stock-rule competition (observed 2026-12-05, fixed):** Wazuh evaluates only the first stock Sysmon
+> event-1 rule that matches. Before the fix, an `-EncodedCommand` launch with parent `powershell.exe`
+> (INC-02 types the command in a PowerShell window) was claimed by stock rule 92057 (level 12), and a
+> command line containing `.ps1` by stock rule 92028 (level 0), so `100012` never ran. `100012` is now
+> a child of 61603 and every rule in `0800-sysmon_id_1.xml` (92000–92081), so it is always evaluated.
+> After the fix it fires with parent `powershell.exe`, `cmd.exe` and `explorer.exe`, and for
+> `-nop -w hidden -File C:\x.ps1`. Maintenance: that ID list has to be regenerated after a Wazuh
+> upgrade. Defects 7 and 9 in [RESULTS.md](../../RESULTS.md), regression in
+> `evidence/engine_replay/regression_after_fixes.txt`.
 
 ## Investigation steps
 1. Decode the `-EncodedCommand` payload (it's base64 — `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String("..."))` in PowerShell, or any base64/UTF-16LE decoder) and read what it actually does.

@@ -1,6 +1,6 @@
 BlueWatch engine replay transcript — 2026-12-05
 Manager: Wazuh 4.14.11 (wazuh-manager apt package), Ubuntu 24.04 container, no dashboard.
-All events are SYNTHETIC. Windows events were sent in the agent wire format on the EventChannel
+The alerts below were observed on a real manager; the input events were scripted (no VM). Windows events were sent in the agent wire format on the EventChannel
 queue; SSH events as sshd syslog lines. Each line shows the alert(s) alerts.json received.
 Sections are labelled with which rule version was loaded at the time.
 

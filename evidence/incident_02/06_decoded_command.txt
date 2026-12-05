@@ -1,0 +1,7 @@
+# INC-02 step 1: decoded -EncodedCommand payload
+# Command line carried by the event that raised rule 100012 (engine run, 2026-12-05):
+#   powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADMA
+# Decode in PowerShell:
+#   [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADMA'))
+# Decoded payload:
+Get-Process | Select-Object -First 3

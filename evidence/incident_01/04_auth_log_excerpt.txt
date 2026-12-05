@@ -1,0 +1,12 @@
+# auth.log lines for the INC-01 window, as carried in the full_log field of the alerts the manager wrote
+# (engine run, 2026-12-05). The lines were scripted and sent to the manager; they did not come from a real sshd.
+Dec  5 09:17:23 socsrv sshd[2001]: Failed password for labuser from 192.168.56.1 port 50001 ssh2
+Dec  5 09:17:26 socsrv sshd[2002]: Failed password for labuser from 192.168.56.1 port 50002 ssh2
+Dec  5 09:17:29 socsrv sshd[2003]: Failed password for labuser from 192.168.56.1 port 50003 ssh2
+Dec  5 09:17:32 socsrv sshd[2004]: Failed password for labuser from 192.168.56.1 port 50004 ssh2
+Dec  5 09:17:35 socsrv sshd[2005]: Failed password for labuser from 192.168.56.1 port 50005 ssh2
+Dec  5 09:17:38 socsrv sshd[2006]: Failed password for labuser from 192.168.56.1 port 50006 ssh2
+Dec  5 09:17:41 socsrv sshd[2007]: Failed password for labuser from 192.168.56.1 port 50007 ssh2
+Dec  5 09:17:44 socsrv sshd[2008]: Failed password for labuser from 192.168.56.1 port 50008 ssh2
+Dec  5 09:17:47 socsrv sshd[2009]: Failed password for labuser from 192.168.56.1 port 50009 ssh2
+Dec  5 09:17:50 socsrv sshd[2010]: Accepted password for labuser from 192.168.56.1 port 50010 ssh2
