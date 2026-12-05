@@ -64,16 +64,21 @@ screenshot-style evidence. Those remain `REQUIRES LOCAL VERIFICATION`.
 
 "Executed?" is **No** for every row: the VM lab was not built. "Alert fired?" lists what the
 manager raised when equivalent synthetic events were replayed. Classification and severity are
-analyst judgements from a real triage and are left for the lab run.
+**expected** values, not triage results: the true/false-positive intent comes from
+[INVESTIGATION_PLAYBOOK.md](INVESTIGATION_PLAYBOOK.md) and the severity is that of the detection(s)
+involved in [DETECTIONS.md](DETECTIONS.md) (INC-01: DET-02 High; INC-02: DET-03 High; INC-03: DET-04
+Medium; INC-04: DET-05 Critical; INC-05: DET-07 High). Confirm or change them after a real triage in
+the lab run. Reports are **not generated** because they are produced from an executed incident's
+recorded evidence (`scripts/report_generator.py`), and none was executed.
 
-| ID | Executed? | Alert fired? (engine replay) | Classification | Severity | Report |
+| ID | Executed? | Alert fired? (engine replay) | Classification (expected) | Severity (expected) | Report |
 |---|---|---|---|---|---|
-| INC-01 | No (VM scenario). Replayed: 9 failed SSH logins 3 s apart, then a success | As committed: stock 5760 ×7, 5763 (L10), 40112 (L12) only — **no BlueWatch rule**. After fix: 100010 (L8) on failure 5, 100011 (L12) on the success | REQUIRES LOCAL VERIFICATION | REQUIRES LOCAL VERIFICATION | not generated |
-| INC-02 | No (VM scenario). Replayed: the scenario's exact PowerShell and recon command lines | 100012 (L10), 100016 (L9) — see DET-06 caveats | REQUIRES LOCAL VERIFICATION | REQUIRES LOCAL VERIFICATION | not generated |
-| INC-03 | No (VM scenario). Replayed: Security 4720 | 100017 (L7) | REQUIRES LOCAL VERIFICATION | REQUIRES LOCAL VERIFICATION | not generated |
-| INC-04 | No (VM scenario). Replayed: Security 4732 → Administrators | 100018 (L12) | REQUIRES LOCAL VERIFICATION | REQUIRES LOCAL VERIFICATION | not generated |
-| INC-05 | No (VM scenario). Replayed: Sysmon 13 on the HKCU Run key | 100019 (L10) | REQUIRES LOCAL VERIFICATION | REQUIRES LOCAL VERIFICATION | not generated |
-| FP-01 | No (VM scenario). Replayed: Security 4625 ×2 then 4624 | Only Wazuh stock rules: 60122 ×2 (L5), 60118 (L3). No BlueWatch rule — DET-01/02 are SSH-only, so the Windows lock-screen pattern does not hit them | REQUIRES LOCAL VERIFICATION | — | not generated |
+| INC-01 | No (VM scenario). Replayed: 9 failed SSH logins 3 s apart, then a success | As committed: stock 5760 ×7, 5763 (L10), 40112 (L12) only — **no BlueWatch rule**. After fix: 100010 (L8) on failure 5, 100011 (L12) on the success | True Positive | High | not generated |
+| INC-02 | No (VM scenario). Replayed: the scenario's exact PowerShell and recon command lines | 100012 (L10), 100016 (L9) — see DET-06 caveats | True Positive | High | not generated |
+| INC-03 | No (VM scenario). Replayed: Security 4720 | 100017 (L7) | True Positive | Medium | not generated |
+| INC-04 | No (VM scenario). Replayed: Security 4732 → Administrators | 100018 (L12) | True Positive | Critical | not generated |
+| INC-05 | No (VM scenario). Replayed: Sysmon 13 on the HKCU Run key | 100019 (L10) | True Positive | High | not generated |
+| FP-01 | No (VM scenario). Replayed: Security 4625 ×2 then 4624 | Only Wazuh stock rules: 60122 ×2 (L5), 60118 (L3). No BlueWatch rule — DET-01/02 are SSH-only, so the Windows lock-screen pattern does not hit them | False Positive (benign) | — | not generated |
 
 Evidence for each incident is in `evidence/<incident>/`, using the file names listed in that
 folder's README. Nothing there has been captured yet (no screenshots exist). The text output of
