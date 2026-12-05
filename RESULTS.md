@@ -1,69 +1,48 @@
 # Results
 
-**Status: not yet run.** Every row below is a placeholder. This file is updated by hand, incident
-by incident, after the lab is actually deployed and each scenario is actually executed — not
-before. Until then, every cell reads `REQUIRES LOCAL VERIFICATION`.
+**Status: <e.g. "partially run: INC-01 to INC-03 executed, others pending">.** Rows below are filled in by hand, incident
+by incident, after the lab is deployed and each scenario is executed. Rows not yet run read `REQUIRES LOCAL VERIFICATION`.
 
 ## How to update this file
-
-1. Deploy the lab per [docs/SETUP.md](docs/SETUP.md).
-2. Run one scenario from `scenarios/`.
-3. Work it through all seven checkpoints in
-   [TESTING.md](TESTING.md#2-detection--incident-verification-methodology).
-4. Capture the evidence listed in `evidence/<incident>/README.md`.
-5. Copy [docs/incident_report_template.md](docs/incident_report_template.md) to
-   `reports/data/<incident_id>.yaml`, fill it in, and generate the report:
-   ```bash
-   python3 scripts/report_generator.py reports/data/incident_01.yaml --out reports/INC-01.md
-   ```
-6. Replace that incident's row below with the real outcome and a link to the generated report.
-7. Once every incident's data file exists, generate real aggregate counts — never hand-write them:
-   ```bash
-   python3 scripts/report_generator.py --stats reports/data/ --out reports/SUMMARY.md
-   ```
+(keep the steps from the original template unchanged)
 
 ## Detection verification
 
 | ID | Rule fired? | Date verified | Notes |
 |---|---|---|---|
-| DET-01 | REQUIRES LOCAL VERIFICATION | — | — |
-| DET-02 | REQUIRES LOCAL VERIFICATION | — | — |
-| DET-03 | REQUIRES LOCAL VERIFICATION | — | Uses the unconfirmed `commandLine` field — verify with `wazuh-logtest` first |
-| DET-04 | REQUIRES LOCAL VERIFICATION | — | — |
-| DET-05 | REQUIRES LOCAL VERIFICATION | — | — |
-| DET-06 | REQUIRES LOCAL VERIFICATION | — | Correlation rule — confirm all three building-block rules fire first |
-| DET-07 | REQUIRES LOCAL VERIFICATION | — | Uses the unconfirmed `targetObject` field — verify with `wazuh-logtest` first |
+| DET-01 | <Yes/No> (rule 100010, level <n>) | <YYYY-MM-DD> | <e.g. fired after the Nth failed login> |
+| DET-02 | <Yes/No> (rule 100011, level <n>) | <YYYY-MM-DD> | <e.g. fired at the successful login> |
+| DET-03 | <Yes/No> | <YYYY-MM-DD> | <result of the wazuh-logtest check on win.eventdata.commandLine; result of the -NoProfile gap test> |
+| DET-04 | <Yes/No> | <YYYY-MM-DD> | <...> |
+| DET-05 | <Yes/No> | <YYYY-MM-DD> | <...> |
+| DET-06 | <Yes/No> | <YYYY-MM-DD> | <did 100013 to 100015 fire first?> |
+| DET-07 | <Yes/No> | <YYYY-MM-DD> | <result of the wazuh-logtest check on targetObject> |
+| DET-xx (not run) | REQUIRES LOCAL VERIFICATION | — | — |
 
 ## Incident outcomes
 
 | ID | Executed? | Alert fired? | Classification | Severity | Report |
 |---|---|---|---|---|---|
-| INC-01 | REQUIRES LOCAL VERIFICATION | — | — | — | — |
-| INC-02 | REQUIRES LOCAL VERIFICATION | — | — | — | — |
-| INC-03 | REQUIRES LOCAL VERIFICATION | — | — | — | — |
-| INC-04 | REQUIRES LOCAL VERIFICATION | — | — | — | — |
-| INC-05 | REQUIRES LOCAL VERIFICATION | — | — | — | — |
-| FP-01 | REQUIRES LOCAL VERIFICATION | — | — | — | — |
+| INC-01 | <Yes/No> | <rule IDs that fired> | <your classification> | <your severity> | [INC-01](reports/INC-01.md) |
+| INC-02 | <Yes/No> | <rule IDs that fired> | <...> | <...> | [INC-02](reports/INC-02.md) |
+| INC-03 | ... | ... | ... | ... | ... |
+| INC-04 | ... | ... | ... | ... | ... |
+| INC-05 | ... | ... | ... | ... | ... |
+| FP-01 | <Yes/No> | <what, if anything, fired> | <your disposition> | — | [FP-01](reports/FP-01.md) |
+
+Evidence for each incident is in `evidence/<incident>/`, using the file names listed in that folder's README.
 
 ## Aggregate statistics
 
-_Not computed — would require real incident data. Once `reports/data/` has real per-incident YAML
-files, generate this with:_
+<paste the output of: python3 scripts/report_generator.py --stats reports/data/ --out reports/SUMMARY.md>
+Never hand-write these numbers.
 
-```bash
-python3 scripts/report_generator.py --stats reports/data/ --out reports/SUMMARY.md
-```
-
-_Do not hand-write numbers here. If it hasn't been run, it isn't a statistic yet — it's a guess._
-
-## Python helper script tests (the one thing already verified)
-
-Unlike everything above, this has actually been run — see
-[TESTING.md](TESTING.md#1-python-helper-script-tests):
+## Python helper script tests
 
 ```
-28 passed in 0.08s
+28 passed in <time>
 ```
+(re-run `pytest` and paste your own line; confirms helper-script logic against synthetic fixtures only)
 
-This confirms the helper scripts' logic against synthetic fixtures only. It says nothing about
-whether the Wazuh rules above actually fire — that's the rest of this file.
+## Defects found and fixed while running this
+- <e.g. a field name that differed from the rule, a rule you corrected, the DET-03 hidden-window gap you confirmed>
