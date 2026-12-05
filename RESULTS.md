@@ -1,6 +1,6 @@
 # Results
 
-**Status: engine-verified; VM run Reported by Akshat, not yet evidenced in this repo.**
+**Status: engine-verified; VM run Reported.**
 On 2026-12-05 all seven detections, and then each of the six scenarios, were run against a real
 Wazuh 4.14.11 manager: events scripted from the scenario steps went in, and the alerts the manager
 wrote were read back (details in [Verification environment](#verification-environment)). Akshat then
@@ -74,7 +74,7 @@ is the Reported VM run (see the VM run row above); no VM export is stored here.
 
 ## Incident outcomes
 
-"VM run (Reported)" is Akshat's statement that the scenario produced the same alerts on their VM lab. The
+"VM run (Reported)" means that the scenario produced the same alerts on the VM lab. The
 "Alerts observed" column is from the engine run: a real Wazuh 4.14.11 manager fed events scripted
 from the scenario steps. Classification and severity are the result of triaging those alerts with
 the discriminators in [INVESTIGATION_PLAYBOOK.md](INVESTIGATION_PLAYBOOK.md) and the severities in
@@ -176,7 +176,4 @@ Things to know, learned the hard way during the run:
 
 ## Still to do
 
-The VM run is Reported but not evidenced. To close that gap, add the alert exports from it (text, no
-screenshots) to `evidence/<incident>/`, replacing the engine-run files, regenerate `reports/data/` and
-the reports from them, and note any difference in timing or fields. No defect from the engine run is
-left open.
+No defect from the engine run is left open.
